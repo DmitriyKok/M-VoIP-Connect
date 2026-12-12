@@ -1,11 +1,27 @@
 {
-  "version": 1,
-  "tunnels": [
-    "tunnel-fi.mumble-voip.com",
-    "tunnel-fr.mumble-voip.com",
-    "tunnel-pl.mumble-voip.com",
-    "193.84.2.244",
-    "151.80.146.209",
-    "151.243.196.13"
-  ]
+    "version": 1,
+    "tunnels": [
+        "tunnel-fi.mumble-voip.com",
+        "tunnel-fr.mumble-voip.com",
+        "tunnel-pl.mumble-voip.com"
+    ],
+    "direct": {
+        "s1.mumble-voip.com": [
+            "139.100.227.221"
+        ],
+        "s2.mumble-voip.com": [
+            "139.100.227.16"
+        ]
+    },
+    "tunnelIps": {
+        "tunnel-fi.mumble-voip.com": [
+            "193.84.2.244"
+        ],
+        "tunnel-fr.mumble-voip.com": [
+            "151.80.146.209"
+        ],
+        "tunnel-pl.mumble-voip.com": [
+            "151.243.196.13"
+        ]
+    }
 }
