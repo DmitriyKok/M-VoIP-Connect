@@ -40,9 +40,13 @@ in the downloaded configuration. Use **Forget all saved tunnel routes** in
 Configure this behavior in **Settings → Tunnels**. Tunnel choices and the
 default tunnel are stored in the normal Mumble settings. The client downloads
 the list at startup and the **Refresh now** button requests an immediate
-update. The last valid list is cached as `tunnels.json` in Mumble's data
-directory. If neither the cache nor the downloaded list is valid, the client
-uses its built-in list:
+update. It tries the repository's GitHub-hosted list first, then
+`routesync.mumble-voip.com` if GitHub is unavailable or returns invalid data.
+The GitHub copy is fetched over HTTPS from
+`https://raw.githubusercontent.com/DmitriyKok/mumble-voip-client/main/tunnels.json`.
+The last valid list is cached as `tunnels.json` in Mumble's data directory and
+is kept if both sources fail. If neither the cache nor a downloaded list is
+valid, the client uses its built-in list:
 
 - `tunnel-fi.mumble-voip.com`
 - `tunnel-fr.mumble-voip.com`
@@ -51,8 +55,9 @@ uses its built-in list:
 - `151.80.146.209`
 - `151.243.196.13`
 
-The list is fetched over HTTPS from
-`https://routesync.mumble-voip.com:13546/tunnels.json` and uses this schema:
+The routesync list is fetched over HTTPS from
+`https://routesync.mumble-voip.com:13546/tunnels.json`. Both sources use this
+schema:
 
 ```json
 {

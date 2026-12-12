@@ -5,6 +5,7 @@
 
 #include "TunnelList.h"
 
+#include <QtCore/QFile>
 #include <QtTest/QtTest>
 
 class TestTunnelList : public QObject {
@@ -12,6 +13,7 @@ class TestTunnelList : public QObject {
 
 private slots:
 	void parsesTunnelList();
+	void parsesPublishedTunnelList();
 	void acceptsEmptyTunnelList();
 	void rejectsMalformedListWithoutChangingOutput();
 	void rejectsUntrustedTunnelHostname();
@@ -33,6 +35,18 @@ void TestTunnelList::parsesTunnelList() {
 		hostnames));
 	QCOMPARE(hostnames,
 			 QStringList({ QStringLiteral("tunnel-fr.mumble-voip.com"), QStringLiteral("tunnel-fi.mumble-voip.com") }));
+}
+
+void TestTunnelList::parsesPublishedTunnelList() {
+	QFile file(QStringLiteral(TUNNEL_LIST_PATH));
+	QVERIFY2(file.open(QIODevice::ReadOnly), qPrintable(file.errorString()));
+
+	TunnelList::Configuration configuration;
+	QString error;
+	QVERIFY2(TunnelList::parse(file.readAll(), configuration, &error), qPrintable(error));
+	QCOMPARE(configuration.hostnames, TunnelList::builtInHostnames());
+	QVERIFY(configuration.directAddresses.isEmpty());
+	QVERIFY(configuration.tunnelAddresses.isEmpty());
 }
 
 void TestTunnelList::acceptsEmptyTunnelList() {
