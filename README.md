@@ -2,18 +2,18 @@
 
 Клиент [Mumble](https://www.mumble.info) для подключения к голосовым серверам [mumble-voip.com](https://mumble-voip.com).
 
-Текущая версия: **1.5.941** (Windows x64).
+Текущая версия: **1.5.942** (Windows x64).
 
 ## Скачать
 
-- **Установщик (EXE)** — [mumble_client-1.5.941-x64.exe](https://github.com/DmitriyKok/mumble-voip-client/releases/latest/download/mumble_client-1.5.941-x64.exe)
-- **MSI-пакет** — [mumble_client-1.5.941-x64.msi](https://github.com/DmitriyKok/mumble-voip-client/releases/latest/download/mumble_client-1.5.941-x64.msi)
+- **Установщик (EXE)** — [mumble_client-1.5.942-x64.exe](https://github.com/DmitriyKok/mumble-voip-client/releases/latest/download/mumble_client-1.5.942-x64.exe)
+- **MSI-пакет** — [mumble_client-1.5.942-x64.msi](https://github.com/DmitriyKok/mumble-voip-client/releases/latest/download/mumble_client-1.5.942-x64.msi)
 
 Установщик уже включает MSI-пакет и Microsoft Visual C++ Runtime — отдельно ничего скачивать не нужно.
 
 ## Установка
 
-1. Скачайте `mumble_client-1.5.941-x64.exe`.
+1. Скачайте `mumble_client-1.5.942-x64.exe`.
 2. Запустите файл и следуйте инструкциям мастера установки.
 3. После установки запустите **Mumble** из меню «Пуск» и подключитесь к своему серверу.
 
@@ -23,13 +23,13 @@
 
 | Файл | SHA-256 |
 | --- | --- |
-| `mumble_client-1.5.941-x64.exe` | `5B2C879D99C21EF5245FE4C84737A3219E6043A97ACEDF8B2985838EBC468752` |
-| `mumble_client-1.5.941-x64.msi` | `170EF7BD5B3FB2FD1B3D07758E24265BBA6EF00BCE2C1362ADDFA68A4796E4A5` |
+| `mumble_client-1.5.942-x64.exe` | `10A7FBFA025031BF67249234C34BB84C69C53A9F91B75407B346DE6D1AEBAC4F` |
+| `mumble_client-1.5.942-x64.msi` | `5B69CF330EAAC719AC6E3AF533B1D49DB968BE8F75B9ACEFBE9649873E91D618` |
 
 Проверить сумму в Windows можно командой:
 
 ```powershell
-Get-FileHash .\mumble_client-1.5.941-x64.exe -Algorithm SHA256
+Get-FileHash .\mumble_client-1.5.942-x64.exe -Algorithm SHA256
 ```
 
 ## Примечания
