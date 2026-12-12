@@ -24,10 +24,10 @@
 
 namespace {
 const QUrl TunnelListUrls[] = {
-	QUrl(QStringLiteral("https://raw.githubusercontent.com/DmitriyKok/mumble-voip-client/main/tunnels.json")),
-	QUrl(QStringLiteral("https://routesync.mumble-voip.com:13546/tunnels.json"))
+	QUrl(QStringLiteral("https://routesync.mumble-voip.com:13546/tunnels.json")),
+	QUrl(QStringLiteral("https://raw.githubusercontent.com/DmitriyKok/mumble-voip-client/main/tunnels.json"))
 };
-const QString TunnelListSourceNames[] = { QStringLiteral("GitHub"), QStringLiteral("routesync") };
+const QString TunnelListSourceNames[] = { QStringLiteral("routesync"), QStringLiteral("GitHub") };
 const int TunnelListSourceCount = sizeof(TunnelListUrls) / sizeof(TunnelListUrls[0]);
 const int RequestTimeoutMsec = 20000;
 const int MaximumRequestAttempts = 3;
@@ -39,16 +39,16 @@ bool isExpectedResponseUrl(const QUrl &url, int sourceIndex) {
 	}
 
 	if (sourceIndex == 0) {
+		return url.host().compare(QLatin1String("routesync.mumble-voip.com"), Qt::CaseInsensitive) == 0
+			   && url.port(-1) == 13546 && url.path().compare(QLatin1String("/tunnels.json"), Qt::CaseInsensitive) == 0;
+	}
+
+	if (sourceIndex == 1) {
 		return url.host().compare(QLatin1String("raw.githubusercontent.com"), Qt::CaseInsensitive) == 0
 			   && url.port(443) == 443
 			   && url.path().compare(QLatin1String("/DmitriyKok/mumble-voip-client/main/tunnels.json"),
 									Qt::CaseSensitive)
 					  == 0;
-	}
-
-	if (sourceIndex == 1) {
-		return url.host().compare(QLatin1String("routesync.mumble-voip.com"), Qt::CaseInsensitive) == 0
-			   && url.port(-1) == 13546 && url.path().compare(QLatin1String("/tunnels.json"), Qt::CaseInsensitive) == 0;
 	}
 
 	return false;
