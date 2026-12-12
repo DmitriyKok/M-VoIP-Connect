@@ -1,38 +1,38 @@
-# Mumble VoIP — клиент для Windows
+# Mumble VoIP вЂ” РєР»РёРµРЅС‚ РґР»СЏ Windows
 
-Клиент [Mumble](https://www.mumble.info) для подключения к голосовым серверам [mumble-voip.com](https://mumble-voip.com).
+РљР»РёРµРЅС‚ [Mumble](https://www.mumble.info) РґР»СЏ РїРѕРґРєР»СЋС‡РµРЅРёСЏ Рє РіРѕР»РѕСЃРѕРІС‹Рј СЃРµСЂРІРµСЂР°Рј [mumble-voip.com](https://mumble-voip.com).
 
-Текущая версия: **1.5.942** (Windows x64).
+РўРµРєСѓС‰Р°СЏ РІРµСЂСЃРёСЏ: **1.5.943** (Windows x64).
 
-## Скачать
+## РЎРєР°С‡Р°С‚СЊ
 
-- **Установщик (EXE)** — [mumble_client-1.5.942-x64.exe](https://github.com/DmitriyKok/mumble-voip-client/releases/latest/download/mumble_client-1.5.942-x64.exe)
-- **MSI-пакет** — [mumble_client-1.5.942-x64.msi](https://github.com/DmitriyKok/mumble-voip-client/releases/latest/download/mumble_client-1.5.942-x64.msi)
+- **РЈСЃС‚Р°РЅРѕРІС‰РёРє (EXE)** вЂ” [mumble_client-1.5.943-x64.exe](https://github.com/DmitriyKok/mumble-voip-client/releases/latest/download/mumble_client-1.5.943-x64.exe)
+- **MSI-РїР°РєРµС‚** вЂ” [mumble_client-1.5.943-x64.msi](https://github.com/DmitriyKok/mumble-voip-client/releases/latest/download/mumble_client-1.5.943-x64.msi)
 
-Установщик уже включает MSI-пакет и Microsoft Visual C++ Runtime — отдельно ничего скачивать не нужно.
+РЈСЃС‚Р°РЅРѕРІС‰РёРє СѓР¶Рµ РІРєР»СЋС‡Р°РµС‚ MSI-РїР°РєРµС‚ Рё Microsoft Visual C++ Runtime вЂ” РѕС‚РґРµР»СЊРЅРѕ РЅРёС‡РµРіРѕ СЃРєР°С‡РёРІР°С‚СЊ РЅРµ РЅСѓР¶РЅРѕ.
 
-## Установка
+## РЈСЃС‚Р°РЅРѕРІРєР°
 
-1. Скачайте `mumble_client-1.5.942-x64.exe`.
-2. Запустите файл и следуйте инструкциям мастера установки.
-3. После установки запустите **Mumble** из меню «Пуск» и подключитесь к своему серверу.
+1. РЎРєР°С‡Р°Р№С‚Рµ `mumble_client-1.5.943-x64.exe`.
+2. Р—Р°РїСѓСЃС‚РёС‚Рµ С„Р°Р№Р» Рё СЃР»РµРґСѓР№С‚Рµ РёРЅСЃС‚СЂСѓРєС†РёСЏРј РјР°СЃС‚РµСЂР° СѓСЃС‚Р°РЅРѕРІРєРё.
+3. РџРѕСЃР»Рµ СѓСЃС‚Р°РЅРѕРІРєРё Р·Р°РїСѓСЃС‚РёС‚Рµ **Mumble** РёР· РјРµРЅСЋ В«РџСѓСЃРєВ» Рё РїРѕРґРєР»СЋС‡РёС‚РµСЃСЊ Рє СЃРІРѕРµРјСѓ СЃРµСЂРІРµСЂСѓ.
 
-Для установки нужны права администратора.
+Р”Р»СЏ СѓСЃС‚Р°РЅРѕРІРєРё РЅСѓР¶РЅС‹ РїСЂР°РІР° Р°РґРјРёРЅРёСЃС‚СЂР°С‚РѕСЂР°.
 
-## Контрольные суммы SHA-256
+## РљРѕРЅС‚СЂРѕР»СЊРЅС‹Рµ СЃСѓРјРјС‹ SHA-256
 
-| Файл | SHA-256 |
+| Р¤Р°Р№Р» | SHA-256 |
 | --- | --- |
-| `mumble_client-1.5.942-x64.exe` | `10A7FBFA025031BF67249234C34BB84C69C53A9F91B75407B346DE6D1AEBAC4F` |
-| `mumble_client-1.5.942-x64.msi` | `5B69CF330EAAC719AC6E3AF533B1D49DB968BE8F75B9ACEFBE9649873E91D618` |
+| `mumble_client-1.5.943-x64.exe` | `2DBC10E142FE89190931FD4B3A6F6ABED4EF972112CD0B9BC8E1C59C8CBF28E9` |
+| `mumble_client-1.5.943-x64.msi` | `5B2DC5760B006097CD90BC025EA77491476C78A5AB26FA41C798E081834B327F` |
 
-Проверить сумму в Windows можно командой:
+РџСЂРѕРІРµСЂРёС‚СЊ СЃСѓРјРјСѓ РІ Windows РјРѕР¶РЅРѕ РєРѕРјР°РЅРґРѕР№:
 
 ```powershell
-Get-FileHash .\mumble_client-1.5.942-x64.exe -Algorithm SHA256
+Get-FileHash .\mumble_client-1.5.943-x64.exe -Algorithm SHA256
 ```
 
-## Примечания
+## РџСЂРёРјРµС‡Р°РЅРёСЏ
 
-- Установщик не подписан цифровой подписью, поэтому Windows SmartScreen может показать предупреждение при запуске.
-- Клиент основан на проекте [Mumble](https://www.mumble.info), распространяется по лицензии BSD-3-Clause.
+- РЈСЃС‚Р°РЅРѕРІС‰РёРє РЅРµ РїРѕРґРїРёСЃР°РЅ С†РёС„СЂРѕРІРѕР№ РїРѕРґРїРёСЃСЊСЋ, РїРѕСЌС‚РѕРјСѓ Windows SmartScreen РјРѕР¶РµС‚ РїРѕРєР°Р·Р°С‚СЊ РїСЂРµРґСѓРїСЂРµР¶РґРµРЅРёРµ РїСЂРё Р·Р°РїСѓСЃРєРµ.
+- РљР»РёРµРЅС‚ РѕСЃРЅРѕРІР°РЅ РЅР° РїСЂРѕРµРєС‚Рµ [Mumble](https://www.mumble.info), СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅСЏРµС‚СЃСЏ РїРѕ Р»РёС†РµРЅР·РёРё BSD-3-Clause.
