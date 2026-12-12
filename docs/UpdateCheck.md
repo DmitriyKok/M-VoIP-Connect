@@ -9,7 +9,7 @@ Windows x64 format is:
 
 ```json
 {
-  "version": "1.5.944",
+  "version": "1.5.945",
   "windows-x64": {
     "sha256": "<64 hexadecimal characters>"
   }

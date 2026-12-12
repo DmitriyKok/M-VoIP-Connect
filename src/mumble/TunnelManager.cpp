@@ -23,35 +23,19 @@
 #include <QtNetwork/QNetworkRequest>
 
 namespace {
-const QUrl TunnelListUrls[] = {
-	QUrl(QStringLiteral("https://routesync.mumble-voip.com:13546/tunnels.json")),
-	QUrl(QStringLiteral("https://raw.githubusercontent.com/DmitriyKok/mumble-voip-client/main/tunnels.json"))
-};
-const QString TunnelListSourceNames[] = { QStringLiteral("routesync"), QStringLiteral("GitHub") };
-const int TunnelListSourceCount = sizeof(TunnelListUrls) / sizeof(TunnelListUrls[0]);
+const QUrl TunnelListUrl(
+	QStringLiteral("https://raw.githubusercontent.com/DmitriyKok/mumble-voip-client/main/tunnels.json"));
 const int RequestTimeoutMsec = 20000;
 const int MaximumRequestAttempts = 3;
 const int InitialRetryDelayMsec   = 1000;
 
-bool isExpectedResponseUrl(const QUrl &url, int sourceIndex) {
-	if (url.scheme().compare(QLatin1String("https"), Qt::CaseInsensitive) != 0) {
-		return false;
-	}
-
-	if (sourceIndex == 0) {
-		return url.host().compare(QLatin1String("routesync.mumble-voip.com"), Qt::CaseInsensitive) == 0
-			   && url.port(-1) == 13546 && url.path().compare(QLatin1String("/tunnels.json"), Qt::CaseInsensitive) == 0;
-	}
-
-	if (sourceIndex == 1) {
-		return url.host().compare(QLatin1String("raw.githubusercontent.com"), Qt::CaseInsensitive) == 0
-			   && url.port(443) == 443
-			   && url.path().compare(QLatin1String("/DmitriyKok/mumble-voip-client/main/tunnels.json"),
-									Qt::CaseSensitive)
-					  == 0;
-	}
-
-	return false;
+bool isExpectedResponseUrl(const QUrl &url) {
+	return url.scheme().compare(QLatin1String("https"), Qt::CaseInsensitive) == 0
+		   && url.host().compare(QLatin1String("raw.githubusercontent.com"), Qt::CaseInsensitive) == 0
+		   && url.port(443) == 443
+		   && url.path().compare(QLatin1String("/DmitriyKok/mumble-voip-client/main/tunnels.json"),
+							Qt::CaseSensitive)
+			  == 0;
 }
 
 bool isTransientNetworkError(QNetworkReply::NetworkError error) {
@@ -144,7 +128,6 @@ void TunnelManager::refresh() {
 	}
 
 	m_isRefreshing = true;
-	m_sourceIndex  = 0;
 	m_attemptCount = 0;
 	emit refreshingChanged(true);
 	setStatus(tr("Checking for tunnel list updates…"));
@@ -162,14 +145,12 @@ void TunnelManager::startRequest() {
 	}
 
 	++m_attemptCount;
-	const QUrl &requestUrl = TunnelListUrls[m_sourceIndex];
-	QNetworkRequest request(requestUrl);
+	QNetworkRequest request(TunnelListUrl);
 	Network::prepareRequest(request);
 	m_reply              = Global::get().nam->get(request);
 	QNetworkReply *reply = m_reply;
-	qInfo("TunnelManager: requesting tunnel list from %s (source %s, attempt %d/%d)",
-		  qUtf8Printable(requestUrl.toString()), qUtf8Printable(TunnelListSourceNames[m_sourceIndex]), m_attemptCount,
-		  MaximumRequestAttempts);
+	qInfo("TunnelManager: requesting tunnel list from GitHub (%s), attempt %d/%d",
+		  qUtf8Printable(TunnelListUrl.toString()), m_attemptCount, MaximumRequestAttempts);
 	QTimer *timeout = new QTimer(reply);
 	timeout->setSingleShot(true);
 	connect(timeout, &QTimer::timeout, this, [reply]() {
@@ -202,9 +183,9 @@ void TunnelManager::handleReply(QNetworkReply *reply, QTimer *timeout) {
 	if (reply->property("tunnelListTimedOut").toBool()) {
 		const QString reason = tr("Tunnel list update timed out after %1 seconds; using the last valid list")
 							    .arg(RequestTimeoutMsec / 1000);
-		failoverOrFinish(reason, true);
+		retryOrFinish(reason, true);
 	} else if (reply->property("tunnelListTooLarge").toBool()) {
-		failoverOrFinish(tr("Invalid tunnel list received; using the last valid list"), false);
+		retryOrFinish(tr("Invalid tunnel list received; using the last valid list"), false);
 	} else {
 		QStringList failures;
 		bool retryable = false;
@@ -226,7 +207,7 @@ void TunnelManager::handleReply(QNetworkReply *reply, QTimer *timeout) {
 		}
 
 		const QUrl responseUrl = reply->url();
-		if (!isExpectedResponseUrl(responseUrl, m_sourceIndex)) {
+		if (!isExpectedResponseUrl(responseUrl)) {
 			failures << tr("Unexpected response URL: %1").arg(responseUrl.toString());
 			retryable = false;
 		}
@@ -234,7 +215,7 @@ void TunnelManager::handleReply(QNetworkReply *reply, QTimer *timeout) {
 		if (!failures.isEmpty()) {
 			const QString reason = tr("Could not update the tunnel list (%1); using the last valid list")
 							    .arg(failures.join(QLatin1String("; ")));
-			failoverOrFinish(reason, retryable);
+			retryOrFinish(reason, retryable);
 		} else {
 			const QByteArray document = reply->read(TunnelList::MaximumDocumentSize + 1);
 			TunnelList::Configuration configuration;
@@ -242,7 +223,7 @@ void TunnelManager::handleReply(QNetworkReply *reply, QTimer *timeout) {
 			if (!TunnelList::parse(document, configuration, &error)) {
 				qWarning("TunnelManager: rejected tunnel list: %s", qUtf8Printable(error));
 				const QString reason = tr("Invalid tunnel list received; using the last valid list");
-				failoverOrFinish(reason, false);
+				retryOrFinish(reason, false);
 			} else {
 				qInfo("TunnelManager: accepted %d tunnel(s), %d server address map(s), and %d tunnel address map(s): [%s]",
 					  configuration.hostnames.size(), configuration.directAddresses.size(),
@@ -272,9 +253,8 @@ bool TunnelManager::retryRequest(const QString &reason) {
 	}
 
 	const int delayMsec = InitialRetryDelayMsec * (1 << (m_attemptCount - 1));
-	qWarning("TunnelManager: source %s attempt %d/%d failed (%s); retrying in %d ms",
-			 qUtf8Printable(TunnelListSourceNames[m_sourceIndex]), m_attemptCount, MaximumRequestAttempts,
-			 qUtf8Printable(reason), delayMsec);
+	qWarning("TunnelManager: GitHub tunnel list attempt %d/%d failed (%s); retrying in %d ms", m_attemptCount,
+			 MaximumRequestAttempts, qUtf8Printable(reason), delayMsec);
 	setStatus(tr("Retrying tunnel list download (attempt %1 of %2)…")
 			   .arg(m_attemptCount + 1)
 			   .arg(MaximumRequestAttempts));
@@ -286,18 +266,8 @@ bool TunnelManager::retryRequest(const QString &reason) {
 	return true;
 }
 
-void TunnelManager::failoverOrFinish(const QString &reason, bool retryable) {
+void TunnelManager::retryOrFinish(const QString &reason, bool retryable) {
 	if (retryable && retryRequest(reason)) {
-		return;
-	}
-
-	if (m_sourceIndex + 1 < TunnelListSourceCount) {
-		const int failedSourceIndex = m_sourceIndex++;
-		m_attemptCount             = 0;
-		qWarning("TunnelManager: source %s failed (%s); trying %s", qUtf8Printable(TunnelListSourceNames[failedSourceIndex]),
-				 qUtf8Printable(reason), qUtf8Printable(TunnelListSourceNames[m_sourceIndex]));
-		setStatus(tr("Trying the next tunnel list source…"));
-		startRequest();
 		return;
 	}
 

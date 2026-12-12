@@ -31,21 +31,18 @@ Tunnels can be hostnames or IPv4 literals. For a tunnel hostname with configured
 IP addresses, the client tries the hostname and then those IPs before moving to
 the next tunnel. IP literals are connected to directly, without a DNS or SRV
 lookup, but their TLS certificate is still verified against the original
-server name. Tunnel endpoints use the requested Mumble server port; port
-`13546` is only used to download the list. The last successful direct IP or
-tunnel endpoint is remembered and tried first next time, as long as it remains
-in the downloaded configuration. Use **Forget all saved tunnel routes** in
-**Settings → Tunnels** to clear every remembered route.
+server name. Tunnel endpoints use the requested Mumble server port. The last
+successful direct IP or tunnel endpoint is remembered and tried first next time,
+as long as it remains in the downloaded configuration. Use **Forget all saved
+tunnel routes** in **Settings → Tunnels** to clear every remembered route.
 
 Configure this behavior in **Settings → Tunnels**. Tunnel choices and the
 default tunnel are stored in the normal Mumble settings. The client downloads
 the list at startup and the **Refresh now** button requests an immediate
-update. It tries `routesync.mumble-voip.com` first, then the repository's
-GitHub-hosted list if routesync is unavailable or returns invalid data. The
-GitHub copy is fetched over HTTPS from
+update. It fetches the list over HTTPS from
 `https://raw.githubusercontent.com/DmitriyKok/mumble-voip-client/main/tunnels.json`.
 The last valid list is cached as `tunnels.json` in Mumble's data directory and
-is kept if both sources fail. If neither the cache nor a downloaded list is
+is kept if the download fails. If neither the cache nor the downloaded list is
 valid, the client uses its built-in list:
 
 - `tunnel-fi.mumble-voip.com`
@@ -58,9 +55,7 @@ valid, the client uses its built-in list:
 The repository's published list currently contains the three hostname tunnels,
 their direct IP fallbacks, and current direct addresses for `s1` and `s2`.
 
-The routesync list is fetched over HTTPS from
-`https://routesync.mumble-voip.com:13546/tunnels.json`. Both sources use this
-schema:
+The downloaded list uses this schema:
 
 ```json
 {

@@ -174,14 +174,15 @@ void MainWindow::msgServerSync(const MumbleProto::ServerSync &msg) {
 			  qUtf8Printable(host), static_cast< int >(port));
 	}
 
-	const QString escapedHost           = host.toHtmlEscaped();
-	const QString escapedTunnelHostname = connectedHostname.toHtmlEscaped();
+	const QString coloredHost          = Log::msgColor(host.toHtmlEscaped(), Log::Server);
+	const QString coloredPort          = Log::msgColor(QString::number(port), Log::Server);
+	const QString coloredTunnelAddress = Log::msgColor(connectedHostname.toHtmlEscaped(), Log::Server);
 	const QString routeMessage =
 		connectedViaTunnel ? tr("Connected to %1:%2 through tunnel %3.")
-								 .arg(escapedHost)
-								 .arg(port)
-								 .arg(escapedTunnelHostname)
-						   : tr("Connected to %1:%2 directly.").arg(escapedHost).arg(port);
+							 .arg(coloredHost)
+							 .arg(coloredPort)
+							 .arg(coloredTunnelAddress)
+						   : tr("Connected to %1:%2 directly.").arg(coloredHost).arg(coloredPort);
 	Global::get().l->log(Log::Information, routeMessage);
 
 	QList< Shortcut > sc = Global::get().db->getShortcuts(Global::get().sh->qbaDigest);

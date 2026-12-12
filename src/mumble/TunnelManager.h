@@ -43,7 +43,7 @@ private:
 	void startRequest();
 	void handleReply(QNetworkReply *reply, QTimer *timeout);
 	bool retryRequest(const QString &reason);
-	void failoverOrFinish(const QString &reason, bool retryable);
+	void retryOrFinish(const QString &reason, bool retryable);
 	void finishRefresh();
 	void loadCache();
 	void setConfiguration(const TunnelList::Configuration &configuration);
@@ -57,7 +57,6 @@ private:
 	QString m_status;
 	QNetworkReply *m_reply = nullptr;
 	bool m_isRefreshing = false;
-	int m_sourceIndex = 0;
 	int m_attemptCount = 0;
 };
 
