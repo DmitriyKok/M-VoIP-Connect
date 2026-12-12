@@ -301,6 +301,7 @@ protected:
 	void fillList();
 
 	void startDns(ServerItem *);
+	void applyCachedPing(ServerItem *);
 	void stopDns(ServerItem *);
 
 	/// Calls ConnectDialog::filterServer for each server in

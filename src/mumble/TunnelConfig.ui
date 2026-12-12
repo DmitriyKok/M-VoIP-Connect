@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>TunnelConfig</class>
+ <widget class="QWidget" name="TunnelConfig">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>560</width>
+    <height>460</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string notr="true">Form</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QLabel" name="qlDescription">
+     <property name="text">
+      <string>For *.mumble-voip.com server hostnames, Mumble normally tries the server hostname, its configured IP addresses, then the default tunnel and other enabled tunnels. Force mode skips the server and tries only tunnels.</string>
+     </property>
+     <property name="wordWrap">
+      <bool>true</bool>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QCheckBox" name="qcbEnableFallback">
+     <property name="text">
+      <string>Enable tunnel fallback</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QCheckBox" name="qcbForceTunnel">
+     <property name="text">
+      <string>Force tunnel for Mumble VoIP domains (skip direct connection)</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="qlTunnels">
+     <property name="text">
+      <string>Enabled tunnels (uncheck to disable):</string>
+     </property>
+     <property name="buddy">
+      <cstring>qlwTunnels</cstring>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QListWidget" name="qlwTunnels">
+     <property name="minimumSize">
+      <size>
+       <width>0</width>
+       <height>180</height>
+      </size>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout">
+     <item>
+      <widget class="QLabel" name="qlDefaultTunnel">
+       <property name="text">
+        <string>Default tunnel:</string>
+       </property>
+       <property name="buddy">
+        <cstring>qcbDefaultTunnel</cstring>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="qcbDefaultTunnel"/>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="refreshLayout">
+     <item>
+      <widget class="QPushButton" name="qpbRefresh">
+       <property name="text">
+        <string>Refresh now</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="qpbForgetTunnel">
+       <property name="text">
+        <string>Forget all saved tunnel routes</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="qlStatus">
+       <property name="text">
+        <string>Using built-in tunnel list</string>
+       </property>
+       <property name="wordWrap">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

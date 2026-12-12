@@ -76,10 +76,12 @@ OverlayClient::OverlayClient(QLocalSocket *socket, QObject *p)
 }
 
 OverlayClient::~OverlayClient() {
-	qlsSocket->disconnectFromServer();
-	if (!qlsSocket->waitForDisconnected(1000)) {
-		qDebug() << "OverlayClient: Failed to cleanly disconnect: " << qlsSocket->errorString();
-		qlsSocket->abort();
+	if (qlsSocket->state() != QLocalSocket::UnconnectedState) {
+		qlsSocket->disconnectFromServer();
+		if (qlsSocket->state() != QLocalSocket::UnconnectedState && !qlsSocket->waitForDisconnected(1000)) {
+			qDebug() << "OverlayClient: Failed to cleanly disconnect: " << qlsSocket->errorString();
+			qlsSocket->abort();
+		}
 	}
 
 	qlsSocket->deleteLater();

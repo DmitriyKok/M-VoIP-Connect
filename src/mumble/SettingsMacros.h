@@ -96,7 +96,11 @@
 	PROCESS(network, PING_INTERVAL_KEY, iPingIntervalMsec)                   \
 	PROCESS(network, CONNECTION_TIMEOUT_KEY, iConnectionTimeoutDurationMsec) \
 	PROCESS(network, FORCE_UDP_BIND_TO_TCP_ADDRESS_KEY, bUdpForceTcpAddr)    \
-	PROCESS(network, SSL_CIPHERS_KEY, qsSslCiphers)
+	PROCESS(network, SSL_CIPHERS_KEY, qsSslCiphers)                          \
+	PROCESS(network, TUNNEL_FALLBACK_ENABLED_KEY, bTunnelFallback)           \
+	PROCESS(network, TUNNEL_FORCE_ENABLED_KEY, bTunnelForce)                 \
+	PROCESS(network, TUNNEL_DEFAULT_HOST_KEY, qsDefaultTunnel)               \
+	PROCESS(network, TUNNEL_DISABLED_HOSTS_KEY, qslDisabledTunnels)
 
 
 #define AUDIO_BACKEND_SETTINGS                                        \
@@ -177,8 +181,8 @@
 	PROCESS(ui, DISABLE_PUBLIC_SERVER_LIST_KEY, bDisablePublicList)
 
 
-#define UPDATE_SETTINGS                                         \
-	PROCESS(update, CHECK_FOR_UPDATES_KEY, bUpdateCheck)        \
+#define UPDATE_SETTINGS                                               \
+	PROCESS(update, CHECK_FOR_FORK_UPDATES_KEY, bForkUpdateCheck)      \
 	PROCESS(update, CHECK_FOR_PLUGIN_UPDATES_KEY, bPluginCheck) \
 	PROCESS(update, AUTO_UPDATE_PLUGINS_KEY, bPluginAutoUpdate)
 

@@ -17,11 +17,12 @@
 #endif
 #include "ChannelListenerManager.h"
 #include "ServerHandler.h"
-#include "Usage.h"
 #include "User.h"
 #include "VolumeAdjustment.h"
 #include "Global.h"
 
+#include <QtCore/QBuffer>
+#include <QtCore/QDataStream>
 #include <QtCore/QMimeData>
 #include <QtCore/QStack>
 #include <QtGui/QImageReader>

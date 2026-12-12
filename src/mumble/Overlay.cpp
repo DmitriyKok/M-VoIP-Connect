@@ -19,6 +19,7 @@
 #include "Global.h"
 #include "GlobalShortcut.h"
 
+#include <QtCore/QBuffer>
 #include <QtCore/QProcessEnvironment>
 #include <QtCore/QtEndian>
 #include <QtGui/QFocusEvent>

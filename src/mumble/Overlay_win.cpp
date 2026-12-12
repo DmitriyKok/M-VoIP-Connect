@@ -232,8 +232,8 @@ void OverlayPrivateWin::onHelperProcessError(QProcess::ProcessError processError
 		qFatal("OverlayPrivateWin: unknown QProcess found in onHelperProcessError().");
 	}
 
-	qWarning("OverlayPrivateWin: an error occurred for overlay helper process '%s': %s", qPrintable(path),
-			 processErrorString(processError));
+	qWarning("OverlayPrivateWin: an error occurred for overlay helper process '%s': %s (QProcess error: %s)",
+			 qPrintable(path), processErrorString(processError), qPrintable(helper->errorString()));
 }
 
 void OverlayPrivateWin::onHelperProcessExited(int exitCode, QProcess::ExitStatus exitStatus) {

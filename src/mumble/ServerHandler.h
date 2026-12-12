@@ -21,6 +21,7 @@
 #endif
 
 #include <QtCore/QEvent>
+#include <QtCore/QHash>
 #include <QtCore/QMutex>
 #include <QtCore/QObject>
 #include <QtCore/QStringList>
@@ -36,6 +37,7 @@
 #include "Mumble.pb.h"
 #include "MumbleProtocol.h"
 #include "ServerAddress.h"
+#include "TunnelList.h"
 #include "Timer.h"
 
 class Connection;
@@ -107,7 +109,18 @@ public:
 	QSslSocket *qtsSock;
 	QList< ServerAddress > qlAddresses;
 	QHash< ServerAddress, QString > qhHostnames;
+	QStringList qslDirectAddresses;
+	TunnelList::AddressMap qhmTunnelAddresses;
+	QStringList qslTunnelCandidates;
+	QString qsPreferredRoute;
+	bool bTunnelForced = false;
+	bool bConnectedViaTunnel = false;
+	QStringList qslPendingHostnames;
+	QString qsResolutionHostname;
 	ServerAddress saTargetServer;
+	bool serverSyncReceived = false;
+	bool serverRejected     = false;
+	bool tunnelPingSaved    = false;
 
 	Version::full_t m_version;
 	QString qsRelease;

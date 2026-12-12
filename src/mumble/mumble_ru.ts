@@ -1118,7 +1118,7 @@ This value allows you to set the maximum number of users allowed in the channel.
     </message>
     <message>
         <source>Transmission mode</source>
-        <translation type="unfinished">Режим передачи</translation>
+        <translation>Режим передачи</translation>
     </message>
     <message>
         <source>Push to talk lock threshold</source>
@@ -1174,7 +1174,7 @@ This value allows you to set the maximum number of users allowed in the channel.
     </message>
     <message>
         <source>Maximum amplification</source>
-        <translation type="unfinished">Макс. усиление</translation>
+        <translation>Максимальное усиление</translation>
     </message>
     <message>
         <source>Speech is dynamically amplified by at most this amount</source>
@@ -1186,7 +1186,7 @@ This value allows you to set the maximum number of users allowed in the channel.
     </message>
     <message>
         <source>Echo cancellation mode</source>
-        <translation type="unfinished">Режим подавления эха</translation>
+        <translation>Режим эхоподавления</translation>
     </message>
     <message>
         <source>Path to audio file</source>
@@ -1606,15 +1606,15 @@ This value allows you to set the maximum number of users allowed in the channel.
     </message>
     <message>
         <source>Minimum volume</source>
-        <translation type="unfinished">Мин. громкость</translation>
+        <translation>Минимальная громкость</translation>
     </message>
     <message>
         <source>Minimum distance</source>
-        <translation type="unfinished">Мин. дистанция</translation>
+        <translation>Минимальное расстояние</translation>
     </message>
     <message>
         <source>Maximum distance</source>
-        <translation type="unfinished">Макс. дистанция</translation>
+        <translation>Максимальное расстояние</translation>
     </message>
     <message>
         <source>Loopback artificial delay</source>
@@ -2248,7 +2248,7 @@ Speak loudly, as when you are annoyed or excited. Decrease the volume in the sou
     </message>
     <message>
         <source>Maximum amplification of input sound</source>
-        <translation type="unfinished">Максимальное усиление исходящего звука</translation>
+        <translation>Максимальное усиление входящего звука</translation>
     </message>
     <message>
         <source>Speech is dynamically amplified by at most this amount</source>
@@ -2787,7 +2787,7 @@ Are you sure you wish to replace your certificate?
     </message>
     <message>
         <source>Certificate file to import</source>
-        <translation type="unfinished">Файл сертификата для импорта</translation>
+        <translation>Файл сертификата для импорта</translation>
     </message>
     <message>
         <source>Use the &quot;open&quot; button to select a file using a dialog.</source>
@@ -2795,7 +2795,7 @@ Are you sure you wish to replace your certificate?
     </message>
     <message>
         <source>Certificate password</source>
-        <translation type="unfinished">Пароль сертификата</translation>
+        <translation>Пароль сертификата</translation>
     </message>
     <message>
         <source>Displays imported certificate</source>
@@ -2807,7 +2807,7 @@ Are you sure you wish to replace your certificate?
     </message>
     <message>
         <source>File to export certificate to</source>
-        <translation type="unfinished">Файл для сохранения сертификата</translation>
+        <translation>Файл для сохранения сертификата</translation>
     </message>
     <message>
         <source>Use the &quot;save as&quot; button to select a file using a dialog.</source>
@@ -3331,7 +3331,7 @@ Are you sure you wish to replace your certificate?
     </message>
     <message>
         <source>Server</source>
-        <translation type="unfinished">Сервер</translation>
+        <translation>Сервер</translation>
     </message>
 </context>
 <context>
@@ -3475,7 +3475,7 @@ Label of the server. This is what the server will be named like in your server l
     </message>
     <message>
         <source>Username</source>
-        <translation type="unfinished">Логин</translation>
+        <translation>Имя пользователя</translation>
     </message>
     <message>
         <source>Label for server</source>
@@ -3771,7 +3771,7 @@ Without this option enabled, using Mumble&apos;s global shortcuts in privileged 
     </message>
     <message>
         <source>Unassigned</source>
-        <translation type="unfinished">Не назначено</translation>
+        <translation>Не назначено</translation>
     </message>
     <message>
         <source>checked</source>
@@ -5934,6 +5934,14 @@ Otherwise abort and check your certificate and username.</source>
         <translation>Приветствие: %1</translation>
     </message>
     <message>
+        <source>Connected to %1:%2 directly.</source>
+        <translation>Подключено напрямую к %1:%2.</translation>
+    </message>
+    <message>
+        <source>Connected to %1:%2 through tunnel %3.</source>
+        <translation>Подключено к %1:%2 через туннель %3.</translation>
+    </message>
+    <message>
         <source>Mumble: %1</source>
         <translation>Mumble: %1</translation>
     </message>
@@ -6814,76 +6822,76 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     <message>
         <source>This will open the server connection dialog</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Откроет диалог подключения к серверу</translation>
     </message>
     <message>
         <source>Disconnect from server</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished">Отключиться от сервера</translation>
+        <translation>Отключиться от сервера</translation>
     </message>
     <message>
         <source>This will disconnect you from the server</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Отключит вас от сервера</translation>
     </message>
     <message>
         <source>Open server information</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Открыть информацию о сервере</translation>
     </message>
     <message>
         <source>This will show information about the server connection</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Покажет сведения о подключении к серверу</translation>
     </message>
     <message>
         <source>Open server tokens</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Открыть токены сервера</translation>
     </message>
     <message>
         <source>This will open the server tokens dialog</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Откроет окно токенов сервера</translation>
     </message>
     <message>
         <source>Open server user list</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Открыть список пользователей сервера</translation>
     </message>
     <message>
         <source>This will open the server user list dialog</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Откроет список пользователей сервера</translation>
     </message>
     <message>
         <source>Open server ban list</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Открыть список заблокированных пользователей</translation>
     </message>
     <message>
         <source>This will open the server ban list dialog</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Откроет список заблокированных пользователей</translation>
     </message>
     <message>
         <source>Toggle priority speaker</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Переключить режим приоритетного собеседника</translation>
     </message>
     <message>
         <source>This will enable/disable the priority speaker</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Включит или выключит режим приоритетного собеседника</translation>
     </message>
     <message>
         <source>Open recording dialog</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Открыть окно записи</translation>
     </message>
     <message>
         <source>This will open the recording dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>Откроет окно записи</translation>
     </message>
     <message>
         <source>Change comment</source>
@@ -6892,7 +6900,7 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>This will open the change comment dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>Откроет окно изменения комментария</translation>
     </message>
     <message>
         <source>Change avatar</source>
@@ -6901,7 +6909,7 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>This will open your file explorer to change your avatar image on this server</source>
-        <translation type="unfinished"></translation>
+        <translation>Откроет проводник, чтобы изменить ваш аватар на этом сервере</translation>
     </message>
     <message>
         <source>Remove avatar</source>
@@ -6910,16 +6918,16 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>This will reset your avatar on the server</source>
-        <translation type="unfinished"></translation>
+        <translation>Сбросит ваш аватар на сервере</translation>
     </message>
     <message>
         <source>Register on the server</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Зарегистрироваться на сервере</translation>
     </message>
     <message>
         <source>This will register you on the server</source>
-        <translation type="unfinished"></translation>
+        <translation>Зарегистрирует вас на сервере</translation>
     </message>
     <message>
         <source>Audio statistics</source>
@@ -6928,7 +6936,7 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>This will open the audio statistics dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>Откроет окно аудиостатистики</translation>
     </message>
     <message>
         <source>Open settings</source>
@@ -6937,16 +6945,16 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>This will open the settings dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>Откроет окно настроек</translation>
     </message>
     <message>
         <source>Start audio wizard</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Запустить мастер настройки звука</translation>
     </message>
     <message>
         <source>This will open the audio wizard dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>Откроет мастер настройки звука</translation>
     </message>
     <message>
         <source>Start certificate wizard</source>
@@ -6955,34 +6963,34 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>This will open the certificate wizard dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>Откроет мастер настройки сертификатов</translation>
     </message>
     <message>
         <source>Toggle text to speech</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Включить или выключить синтез речи</translation>
     </message>
     <message>
         <source>This will enable/disable the text to speech</source>
-        <translation type="unfinished"></translation>
+        <translation>Включит или выключит синтез речи</translation>
     </message>
     <message>
         <source>Open about dialog</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Открыть окно «О программе»</translation>
     </message>
     <message>
         <source>This will open the about dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>Откроет окно «О программе»</translation>
     </message>
     <message>
         <source>Open about Qt dialog</source>
         <comment>Global Shortcut</comment>
-        <translation type="unfinished"></translation>
+        <translation>Открыть сведения о Qt</translation>
     </message>
     <message>
         <source>This will open the about Qt dialog</source>
-        <translation type="unfinished"></translation>
+        <translation>Откроет окно со сведениями о Qt</translation>
     </message>
     <message>
         <source>Check for update</source>
@@ -6991,7 +6999,7 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>This will check if mumble is up to date</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверит, актуальна ли версия Mumble</translation>
     </message>
     <message>
         <source>That sound was the mute cue. It activates when you speak while muted. Would you like to keep it enabled?</source>
@@ -6999,11 +7007,11 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>Yes</source>
-        <translation type="unfinished">Да</translation>
+        <translation>Да</translation>
     </message>
     <message>
         <source>No</source>
-        <translation type="unfinished">Нет</translation>
+        <translation>Нет</translation>
     </message>
     <message>
         <source>Enter chat message</source>
@@ -7011,7 +7019,7 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>&amp;Ban List</source>
-        <translation type="unfinished"></translation>
+        <translation>Список &amp;заблокированных</translation>
     </message>
     <message>
         <source>&amp;Information</source>
@@ -7019,35 +7027,35 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>Ig&amp;nore Messages</source>
-        <translation type="unfinished"></translation>
+        <translation>Иг&amp;норировать сообщения</translation>
     </message>
     <message>
         <source>&amp;Send Message...</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Отправить сообщение...</translation>
     </message>
     <message>
         <source>Set Ni&amp;ckname...</source>
-        <translation type="unfinished"></translation>
+        <translation>Задать &amp;псевдоним...</translation>
     </message>
     <message>
         <source>L&amp;ink</source>
-        <translation type="unfinished"></translation>
+        <translation>Свя&amp;зать</translation>
     </message>
     <message>
         <source>U&amp;nlink All</source>
-        <translation type="unfinished"></translation>
+        <translation>Отвязать &amp;всех</translation>
     </message>
     <message>
         <source>M&amp;ute Self</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Отключить микрофон</translation>
     </message>
     <message>
         <source>D&amp;eafen Self</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Оглушить себя</translation>
     </message>
     <message>
         <source>Audio &amp;Statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Аудиостатистика</translation>
     </message>
     <message>
         <source>&amp;Settings</source>
@@ -7055,47 +7063,47 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>Developer &amp;Console</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Консоль разработчика</translation>
     </message>
     <message>
         <source>Positional &amp;Audio Viewer</source>
-        <translation type="unfinished"></translation>
+        <translation>Просмотр позиционного &amp;звука</translation>
     </message>
     <message>
         <source>&amp;About</source>
-        <translation type="unfinished">&amp;Информация</translation>
+        <translation>&amp;О программе</translation>
     </message>
     <message>
         <source>About &amp;Qt</source>
-        <translation type="unfinished"></translation>
+        <translation>О программе &amp;Qt</translation>
     </message>
     <message>
         <source>Re&amp;gister...</source>
-        <translation type="unfinished"></translation>
+        <translation>Зарегистриро&amp;ваться...</translation>
     </message>
     <message>
         <source>Registered &amp;Users</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Зарегистрированные пользователи</translation>
     </message>
     <message>
         <source>&amp;Access Tokens</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Токены доступа</translation>
     </message>
     <message>
         <source>Remo&amp;ve Avatar</source>
-        <translation type="unfinished"></translation>
+        <translation>Уда&amp;лить аватар</translation>
     </message>
     <message>
         <source>Reset Commen&amp;t...</source>
-        <translation type="unfinished"></translation>
+        <translation>Сбросить коммента&amp;рий...</translation>
     </message>
     <message>
         <source>Remo&amp;ve Avatar...</source>
-        <translation type="unfinished"></translation>
+        <translation>Уда&amp;лить аватар...</translation>
     </message>
     <message>
         <source>Remove the avatar of the selected user.</source>
-        <translation type="unfinished"></translation>
+        <translation>Удаляет аватар выбранного пользователя.</translation>
     </message>
     <message>
         <source>&amp;Join</source>
@@ -7103,19 +7111,19 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>&amp;Hide When Filtering</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Скрывать при фильтрации</translation>
     </message>
     <message>
         <source>&amp;Pin When Filtering</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Закреплять при фильтрации</translation>
     </message>
     <message>
         <source>Vie&amp;w Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>Просмотр &amp;комментария</translation>
     </message>
     <message>
         <source>&amp;Priority Speaker</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Приоритетный собеседник</translation>
     </message>
     <message>
         <source>&amp;Record...</source>
@@ -7123,27 +7131,27 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>&amp;Listen To Channel</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Слушать канал</translation>
     </message>
     <message>
         <source>Talking &amp;UI</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Индикатор говорящего</translation>
     </message>
     <message>
         <source>&amp;Join User&apos;s Channel</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Перейти в канал пользователя</translation>
     </message>
     <message>
         <source>M&amp;ove To Own Channel</source>
-        <translation type="unfinished"></translation>
+        <translation>Переместить в &amp;свой канал</translation>
     </message>
     <message>
         <source>Moves this user to your current channel.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемещает пользователя в ваш текущий канал.</translation>
     </message>
     <message>
         <source>Disable Te&amp;xt-To-Speech</source>
-        <translation type="unfinished"></translation>
+        <translation>Отключить синтез &amp;речи</translation>
     </message>
     <message>
         <source>&amp;Search...</source>
@@ -7151,7 +7159,7 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>Filtered channels and users</source>
-        <translation type="unfinished"></translation>
+        <translation>Отфильтрованные каналы и пользователи</translation>
     </message>
 </context>
 <context>
@@ -7246,19 +7254,19 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>This visually represents the positional audio configuration that is currently being used</source>
-        <translation type="unfinished"></translation>
+        <translation>Здесь показана используемая в данный момент конфигурация позиционного звука</translation>
     </message>
     <message>
         <source>Listener Z coordinate</source>
-        <translation type="unfinished"></translation>
+        <translation>Координата Z слушателя</translation>
     </message>
     <message>
         <source>Listener X coordinate</source>
-        <translation type="unfinished"></translation>
+        <translation>Координата X слушателя</translation>
     </message>
     <message>
         <source>Listener Y coordinate</source>
-        <translation type="unfinished"></translation>
+        <translation>Координата Y слушателя</translation>
     </message>
     <message>
         <source>Silent user display time (in seconds)</source>
@@ -7266,35 +7274,35 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
     </message>
     <message>
         <source>Listener azimuth (in degrees)</source>
-        <translation type="unfinished"></translation>
+        <translation>Азимут слушателя (в градусах)</translation>
     </message>
     <message>
         <source>Listener elevation (in degrees)</source>
-        <translation type="unfinished"></translation>
+        <translation>Угол места слушателя (в градусах)</translation>
     </message>
     <message>
         <source>Context string</source>
-        <translation type="unfinished"></translation>
+        <translation>Строка контекста</translation>
     </message>
     <message>
         <source>Use the &quot;set&quot; button to apply the context string</source>
-        <translation type="unfinished"></translation>
+        <translation>Нажмите кнопку «Установить», чтобы применить строку контекста</translation>
     </message>
     <message>
         <source>Apply the context string</source>
-        <translation type="unfinished"></translation>
+        <translation>Применить строку контекста</translation>
     </message>
     <message>
         <source>Apply the identity string</source>
-        <translation type="unfinished"></translation>
+        <translation>Применить строку идентификатора</translation>
     </message>
     <message>
         <source>Identity string</source>
-        <translation type="unfinished"></translation>
+        <translation>Строка идентификатора</translation>
     </message>
     <message>
         <source>Use the &quot;set&quot; button to apply the identity string</source>
-        <translation type="unfinished"></translation>
+        <translation>Нажмите кнопку «Установить», чтобы применить строку идентификатора</translation>
     </message>
 </context>
 <context>
@@ -7512,23 +7520,23 @@ Prevents the client from sending potentially identifying information about the o
     </message>
     <message>
         <source>Proxy type</source>
-        <translation type="unfinished"></translation>
+        <translation>Тип прокси</translation>
     </message>
     <message>
         <source>Proxy hostname</source>
-        <translation type="unfinished"></translation>
+        <translation>Имя узла прокси</translation>
     </message>
     <message>
         <source>Proxy port</source>
-        <translation type="unfinished"></translation>
+        <translation>Порт прокси</translation>
     </message>
     <message>
         <source>Proxy username</source>
-        <translation type="unfinished"></translation>
+        <translation>Имя пользователя прокси</translation>
     </message>
     <message>
         <source>Proxy password</source>
-        <translation type="unfinished"></translation>
+        <translation>Пароль прокси</translation>
     </message>
 </context>
 <context>
@@ -8141,27 +8149,27 @@ To upgrade these files to their latest versions, click the button below.</source
     </message>
     <message>
         <source>List of plugins</source>
-        <translation type="unfinished"></translation>
+        <translation>Список плагинов</translation>
     </message>
     <message>
         <source>Use up and down keys to navigate through plugins. Use left and right keys to navigate between single plugin permissions.</source>
-        <translation type="unfinished"></translation>
+        <translation>Используйте клавиши вверх и вниз для перемещения по списку плагинов, а клавиши влево и вправо — для переключения между разрешениями выбранного плагина.</translation>
     </message>
     <message>
         <source>Plugin name</source>
-        <translation type="unfinished"></translation>
+        <translation>Название плагина</translation>
     </message>
     <message>
         <source>Plugin enabled checkbox</source>
-        <translation type="unfinished"></translation>
+        <translation>Флажок включения плагина</translation>
     </message>
     <message>
         <source>Plugin positional audio permission checkbox</source>
-        <translation type="unfinished"></translation>
+        <translation>Флажок разрешения позиционного звука для плагина</translation>
     </message>
     <message>
         <source>Plugin keyboard event listen permission checkbox</source>
-        <translation type="unfinished"></translation>
+        <translation>Флажок разрешения на получение событий клавиатуры для плагина</translation>
     </message>
     <message>
         <source>checked</source>
@@ -8173,7 +8181,7 @@ To upgrade these files to their latest versions, click the button below.</source
     </message>
     <message>
         <source>Not available</source>
-        <translation type="unfinished"></translation>
+        <translation>Недоступно</translation>
     </message>
 </context>
 <context>
@@ -8282,7 +8290,7 @@ To upgrade these files to their latest versions, click the button below.</source
     <name>PluginUpdater</name>
     <message>
         <source>PluginUpdater</source>
-        <translation>PluginUpdater</translation>
+        <translation>Обновление плагинов</translation>
     </message>
     <message>
         <source>The following plugins can be updated.</source>
@@ -8605,7 +8613,7 @@ You can register them again.</source>
     </message>
     <message>
         <source>This is you</source>
-        <translation type="unfinished"></translation>
+        <translation>Это вы</translation>
     </message>
     <message>
         <source>friend</source>
@@ -8621,19 +8629,19 @@ You can register them again.</source>
     </message>
     <message>
         <source>muted and deafened</source>
-        <translation type="unfinished"></translation>
+        <translation>микрофон и звук отключены</translation>
     </message>
     <message>
         <source>muted</source>
-        <translation type="unfinished"></translation>
+        <translation>микрофон отключён</translation>
     </message>
     <message>
         <source>locally muted</source>
-        <translation type="unfinished"></translation>
+        <translation>локально заглушён</translation>
     </message>
     <message>
         <source>unmuted</source>
-        <translation type="unfinished"></translation>
+        <translation>микрофон включён</translation>
     </message>
     <message>
         <source>recording</source>
@@ -8641,11 +8649,11 @@ You can register them again.</source>
     </message>
     <message>
         <source>priority speaker</source>
-        <translation type="unfinished"></translation>
+        <translation>приоритетный собеседник</translation>
     </message>
     <message>
         <source>has a long comment</source>
-        <translation type="unfinished"></translation>
+        <translation>с длинным комментарием</translation>
     </message>
     <message>
         <source>text messages ignored</source>
@@ -8653,7 +8661,7 @@ You can register them again.</source>
     </message>
     <message>
         <source>registered</source>
-        <translation type="unfinished"></translation>
+        <translation>зарегистрирован</translation>
     </message>
     <message>
         <source>channel</source>
@@ -8661,7 +8669,7 @@ You can register them again.</source>
     </message>
     <message>
         <source>your channel</source>
-        <translation type="unfinished"></translation>
+        <translation>ваш канал</translation>
     </message>
     <message>
         <source>accessible</source>
@@ -8673,28 +8681,28 @@ You can register them again.</source>
     </message>
     <message>
         <source>public</source>
-        <translation type="unfinished"></translation>
+        <translation>общедоступный</translation>
     </message>
     <message>
         <source>filtered</source>
-        <translation type="unfinished"></translation>
+        <translation>отфильтрован</translation>
     </message>
     <message>
         <source>pinned</source>
-        <translation type="unfinished"></translation>
+        <translation>закреплён</translation>
     </message>
     <message>
         <source>Listening for input</source>
-        <translation type="unfinished"></translation>
+        <translation>Ожидание ввода</translation>
     </message>
     <message>
         <source>Add</source>
-        <translation type="unfinished">Добавить</translation>
+        <translation>Добавить</translation>
     </message>
     <message>
         <source>&lt;p&gt;If you&apos;re using Linux this is most likely because you are using a version from your distribution&apos;s package repository that have their own update cycles.&lt;/p&gt;&lt;p&gt;If you want to always have the most recent Mumble version, you should consider using a different method of installation.
 See &lt;a href=&quot;https://github.com/mumble-voip/mumble&quot;&gt;the project repository&lt;/a&gt; for what alternatives there are.&lt;/p&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;p&gt;Если вы используете Linux, скорее всего, у вас установлена версия из репозитория пакетов вашего дистрибутива, который обновляется по собственному графику.&lt;/p&gt;&lt;p&gt;Чтобы всегда использовать последнюю версию Mumble, рассмотрите другие способы установки.&#10;Варианты приведены в &lt;a href="https://github.com/mumble-voip/mumble"&gt;репозитории проекта&lt;/a&gt;.&lt;/p&gt;</translation>
     </message>
 </context>
 <context>
@@ -8846,15 +8854,15 @@ See &lt;a href=&quot;https://github.com/mumble-voip/mumble&quot;&gt;the project 
     </message>
     <message>
         <source>Search string</source>
-        <translation type="unfinished"></translation>
+        <translation>Поисковый запрос</translation>
     </message>
     <message>
         <source>Search results</source>
-        <translation type="unfinished"></translation>
+        <translation>Результаты поиска</translation>
     </message>
     <message>
         <source>Use up and down keys to navigate through the search results.</source>
-        <translation type="unfinished"></translation>
+        <translation>Используйте клавиши вверх и вниз для перемещения по результатам поиска.</translation>
     </message>
 </context>
 <context>
@@ -8862,6 +8870,14 @@ See &lt;a href=&quot;https://github.com/mumble-voip/mumble&quot;&gt;the project 
     <message>
         <source>Unable to resolve hostname</source>
         <translation>Невозможно найти имя сервера</translation>
+    </message>
+    <message>
+        <source>Unable to resolve any server address</source>
+        <translation>Не удалось определить адрес ни одного сервера</translation>
+    </message>
+    <message>
+        <source>No enabled tunnels are available</source>
+        <translation>Нет доступных включённых туннелей</translation>
     </message>
     <message>
         <source>Server is not responding to TCP pings</source>
@@ -9024,11 +9040,11 @@ See &lt;a href=&quot;https://github.com/mumble-voip/mumble&quot;&gt;the project 
     </message>
     <message>
         <source>TCP Parameters</source>
-        <translation type="unfinished"></translation>
+        <translation>Параметры TCP</translation>
     </message>
     <message>
         <source>&amp;View Certificate</source>
-        <translation type="unfinished">&amp;Посмотреть сертификат</translation>
+        <translation>&amp;Просмотреть сертификат</translation>
     </message>
     <message>
         <source>&amp;OK</source>
@@ -9223,11 +9239,11 @@ An access token is a text string, which can be used as a password for very simpl
     </message>
     <message>
         <source>Token List</source>
-        <translation type="unfinished"></translation>
+        <translation>Список токенов</translation>
     </message>
     <message>
         <source>Use the arrow keys to navigate this list of access tokens. The tokens are displayed in plain text.</source>
-        <translation type="unfinished"></translation>
+        <translation>Используйте клавиши со стрелками для перемещения по списку токенов доступа. Токены отображаются в открытом виде.</translation>
     </message>
 </context>
 <context>
@@ -9282,15 +9298,15 @@ An access token is a text string, which can be used as a password for very simpl
     </message>
     <message>
         <source>Search for user</source>
-        <translation type="unfinished"></translation>
+        <translation>Поиск пользователя</translation>
     </message>
     <message>
         <source>Set inactivity filter mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Задать режим фильтрации по неактивности</translation>
     </message>
     <message>
         <source>Filter for inactivity</source>
-        <translation type="unfinished"></translation>
+        <translation>Фильтровать по неактивности</translation>
     </message>
 </context>
 <context>
@@ -9642,11 +9658,11 @@ An access token is a text string, which can be used as a password for very simpl
     </message>
     <message>
         <source>Channel Listener</source>
-        <translation type="unfinished"></translation>
+        <translation>Слушатель канала</translation>
     </message>
     <message>
         <source>This channel listener belongs to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Этот слушатель канала принадлежит пользователю %1</translation>
     </message>
 </context>
 <context>
@@ -9917,11 +9933,11 @@ Please contact your server administrator for further information.</source>
     </message>
     <message>
         <source>This field contains the directory path to store any voice recordings in. Use the &quot;browse&quot; button to open a file dialog.</source>
-        <translation type="unfinished"></translation>
+        <translation>В этом поле указан путь к папке для сохранения голосовых записей. Нажмите кнопку «Обзор», чтобы выбрать папку.</translation>
     </message>
     <message>
         <source>This field contains the filename any voice recording is saved as. Various variables can be used to augment the filename. For example %time for the current time.</source>
-        <translation type="unfinished"></translation>
+        <translation>В этом поле указано имя файла для голосовых записей. Для его формирования можно использовать переменные, например %time — текущее время.</translation>
     </message>
 </context>
 <context>
@@ -9958,6 +9974,108 @@ Please contact your server administrator for further information.</source>
     <message>
         <source>Push to talk</source>
         <translation>Активация по кнопке</translation>
+    </message>
+</context>
+<context>
+    <name>TunnelConfig</name>
+    <message>
+        <source>Tunnels</source>
+        <translation>Туннели</translation>
+    </message>
+    <message>
+        <source>For *.mumble-voip.com server hostnames, Mumble normally tries the server hostname, its configured IP addresses, then the default tunnel and other enabled tunnels. Force mode skips the server and tries only tunnels.</source>
+        <translation>Для серверов в домене *.mumble-voip.com Mumble сначала пробует имя сервера, затем его IP-адреса из списка, после чего туннель по умолчанию и другие включённые туннели. Принудительный режим пропускает сервер и пробует только туннели.</translation>
+    </message>
+    <message>
+        <source>Enable tunnel fallback</source>
+        <translation>Включить подключение через туннели при сбое</translation>
+    </message>
+    <message>
+        <source>Force tunnel for Mumble VoIP domains (skip direct connection)</source>
+        <translation>Всегда подключаться через туннель к доменам Mumble VoIP</translation>
+    </message>
+    <message>
+        <source>Enabled tunnels (uncheck to disable):</source>
+        <translation>Включённые туннели (снимите отметку, чтобы отключить):</translation>
+    </message>
+    <message>
+        <source>Default tunnel:</source>
+        <translation>Туннель по умолчанию:</translation>
+    </message>
+    <message>
+        <source>Refresh now</source>
+        <translation>Обновить сейчас</translation>
+    </message>
+    <message>
+        <source>Forget all saved tunnel routes</source>
+        <translation>Забыть все сохранённые туннельные маршруты</translation>
+    </message>
+    <message>
+        <source>Forgot saved tunnel routes</source>
+        <translation>Сохранённые туннельные маршруты забыты</translation>
+    </message>
+</context>
+<context>
+    <name>TunnelManager</name>
+    <message>
+        <source>A tunnel list update is already in progress</source>
+        <translation>Обновление списка туннелей уже выполняется</translation>
+    </message>
+    <message>
+        <source>Could not update the tunnel list; using the last valid list</source>
+        <translation>Не удалось обновить список туннелей; используется последний действительный список</translation>
+    </message>
+    <message>
+        <source>Tunnel list update timed out after %1 seconds; using the last valid list</source>
+        <translation>Обновление списка туннелей превысило время ожидания (%1 с); используется последний рабочий список</translation>
+    </message>
+    <message>
+        <source>Could not update the tunnel list (%1); using the last valid list</source>
+        <translation>Не удалось обновить список туннелей (%1); используется последний рабочий список</translation>
+    </message>
+    <message>
+        <source>%1 (network error %2)</source>
+        <translation>%1 (ошибка сети %2)</translation>
+    </message>
+    <message>
+        <source>No HTTP status was received</source>
+        <translation>Сервер не вернул HTTP-статус</translation>
+    </message>
+    <message>
+        <source>HTTP status %1</source>
+        <translation>HTTP-статус %1</translation>
+    </message>
+    <message>
+        <source>Unexpected response URL: %1</source>
+        <translation>Неожиданный адрес ответа: %1</translation>
+    </message>
+    <message>
+        <source>Invalid tunnel list received; using the last valid list</source>
+        <translation>Получен недопустимый список туннелей; используется последний действительный список</translation>
+    </message>
+    <message>
+        <source>Tunnel list updated</source>
+        <translation>Список туннелей обновлён</translation>
+    </message>
+    <message>
+        <source>Tunnel list updated, but the cache could not be saved</source>
+        <translation>Список туннелей обновлён, но не удалось сохранить кэш</translation>
+    </message>
+    <message>
+        <source>Checking for tunnel list updates…</source>
+        <translation>Проверка обновлений списка туннелей…</translation>
+    </message>
+    <message>
+        <source>Retrying tunnel list download (attempt %1 of %2)…</source>
+        <translation>Повторная загрузка списка туннелей (попытка %1 из %2)…</translation>
+    </message>
+    <message>
+        <source>Tunnel list cache loaded</source>
+        <translation>Загружен кэш списка туннелей</translation>
+    </message>
+    <message>
+        <source>Using built-in tunnel list</source>
+        <translation>Используется встроенный список туннелей</translation>
     </message>
 </context>
 </TS>

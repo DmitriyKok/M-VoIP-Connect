@@ -16,6 +16,7 @@ include(qt-utils)
 include(install-library)
 
 option(update "Check for updates by default." ON)
+option(fork-update-check "Check for new Mumble VoIP releases from the owner's GitHub repository." ON)
 
 option(translations "Include languages other than English." ON)
 option(bundle-qt-translations "Bundle Qt's translations as well" ${static}) 
@@ -63,10 +64,6 @@ endif()
 
 if(NOT APPLE)
 	option(g15 "Include support for the G15 keyboard (and compatible devices)." OFF)
-endif()
-
-if(WIN32 OR APPLE)
-	option(crash-report "Include support for reporting crashes to the Mumble developers." ON)
 endif()
 
 if(MSVC)
@@ -184,6 +181,9 @@ set(MUMBLE_SOURCES
 	"NetworkConfig.cpp"
 	"NetworkConfig.h"
 	"NetworkConfig.ui"
+	"TunnelConfig.cpp"
+	"TunnelConfig.h"
+	"TunnelConfig.ui"
 	"PluginConfig.cpp"
 	"PluginConfig.h"
 	"PluginConfig.ui"
@@ -239,6 +239,10 @@ set(MUMBLE_SOURCES
 	"TalkingUIContainer.h"
 	"TalkingUIEntry.cpp"
 	"TalkingUIEntry.h"
+	"TunnelList.cpp"
+	"TunnelList.h"
+	"TunnelManager.cpp"
+	"TunnelManager.h"
 	"TalkingUISelection.cpp"
 	"TalkingUISelection.h"
 	"TextMessage.cpp"
@@ -254,8 +258,6 @@ set(MUMBLE_SOURCES
 	"Tokens.ui"
 	"Translations.cpp"
 	"Translations.h"
-	"Usage.cpp"
-	"Usage.h"
 	"UserEdit.cpp"
 	"UserEdit.h"
 	"UserEdit.ui"
@@ -275,6 +277,8 @@ set(MUMBLE_SOURCES
 	"UserView.h"
 	"VersionCheck.cpp"
 	"VersionCheck.h"
+	"UpdateManifest.cpp"
+	"UpdateManifest.h"
 	"ViewCert.cpp"
 	"ViewCert.h"
 	"VoiceRecorder.cpp"
@@ -341,6 +345,10 @@ add_custom_command(
 )
 list(APPEND MUMBLE_SOURCES "${CMAKE_BINARY_DIR}/mumble_flags.qrc")
 
+if(NOT fork-update-check)
+	list(REMOVE_ITEM MUMBLE_SOURCES "VersionCheck.cpp" "VersionCheck.h")
+endif()
+
 add_library(mumble_client_object_lib OBJECT ${MUMBLE_SOURCES})
 target_link_libraries(mumble_client_object_lib PUBLIC smallft)
 
@@ -389,6 +397,19 @@ target_compile_definitions(mumble_client_object_lib
 	"MUMBLE_LIBRARY_PATH=${MUMBLE_INSTALL_ABS_LIBDIR}"
 	"MUMBLE_PLUGIN_PATH=${MUMBLE_INSTALL_ABS_PLUGINDIR}"
 )
+
+if(NOT fork-update-check)
+	target_compile_definitions(mumble_client_object_lib PUBLIC "NO_FORK_UPDATE_CHECK")
+endif()
+
+# Building only the Mumble target must also produce the helper executables and
+# architecture-specific overlay library that it launches at runtime.
+if(TARGET overlay_exe)
+	add_dependencies(mumble overlay_exe)
+endif()
+if(TARGET mumble_overlay_xcompile)
+	add_dependencies(mumble mumble_overlay_xcompile)
+endif()
 
 set_target_properties(mumble PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 
@@ -797,16 +818,6 @@ else()
 	else()
 		target_compile_definitions(mumble_client_object_lib PUBLIC "USE_NO_TTS")
 	endif()
-endif()
-
-if(crash-report)
-	target_sources(mumble_client_object_lib
-		PRIVATE
-			"CrashReporter.cpp"
-			"CrashReporter.h"
-	)
-else()
-	target_compile_definitions(mumble_client_object_lib PUBLIC "NO_CRASH_REPORT")
 endif()
 
 if(manual-plugin)

@@ -164,7 +164,8 @@ struct OverlaySettings {
 	Qt::Alignment qaMutedDeafened = Qt::AlignLeft;
 	Qt::Alignment qaAvatar        = Qt::AlignLeft;
 
-	OverlayExclusionMode oemOverlayExcludeMode = LauncherFilterExclusionMode;
+	// Match the legacy overlay behavior: allow applications by default and only exclude blacklisted ones.
+	OverlayExclusionMode oemOverlayExcludeMode = BlacklistExclusionMode;
 	QStringList qslLaunchers                   = {};
 	QStringList qslLaunchersExclude            = {};
 	QStringList qslWhitelist                   = {};
@@ -416,7 +417,7 @@ struct Settings {
 	bool bLockLayout                     = false;
 	bool bHideInTray                     = false;
 	bool bStateInTray                    = true;
-	bool bUsage                          = true;
+	bool bUsage                          = false;
 	bool bShowUserCount                  = false;
 	bool bShowVolumeAdjustments          = true;
 	bool bShowNicknamesOnly              = false;
@@ -441,7 +442,7 @@ struct Settings {
 
 	QString qsImagePath = QStandardPaths::writableLocation(QStandardPaths::PicturesLocation);
 
-	bool bUpdateCheck      = true;
+	bool bForkUpdateCheck  = true;
 	bool bPluginCheck      = true;
 	bool bPluginAutoUpdate = false;
 
@@ -473,6 +474,11 @@ struct Settings {
 	/// server within this duration, the client will
 	/// forcefully disconnect.
 	int iConnectionTimeoutDurationMsec = 30000;
+
+	bool bTunnelFallback           = true;
+	bool bTunnelForce              = false;
+	QString qsDefaultTunnel        = QStringLiteral("tunnel-fi.mumble-voip.com");
+	QStringList qslDisabledTunnels = {};
 
 	/// bUdpForceTcpAddr forces Mumble to bind its UDP
 	/// socket to the same address as its TCP

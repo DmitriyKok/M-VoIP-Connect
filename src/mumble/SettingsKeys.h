@@ -110,6 +110,10 @@ const SettingsKey PING_INTERVAL_KEY                 = { "ping_interval" };
 const SettingsKey CONNECTION_TIMEOUT_KEY            = { "connection_timeout" };
 const SettingsKey FORCE_UDP_BIND_TO_TCP_ADDRESS_KEY = { "force_udp_bind_to_tcp_address" };
 const SettingsKey SSL_CIPHERS_KEY                   = { "ssl_ciphers" };
+const SettingsKey TUNNEL_FALLBACK_ENABLED_KEY       = { "tunnel_fallback_enabled" };
+const SettingsKey TUNNEL_FORCE_ENABLED_KEY          = { "tunnel_force_enabled" };
+const SettingsKey TUNNEL_DEFAULT_HOST_KEY           = { "tunnel_default_host" };
+const SettingsKey TUNNEL_DISABLED_HOSTS_KEY         = { "tunnel_disabled_hosts" };
 
 // ASIO
 const SettingsKey ASIO_ENABLE_KEY     = { "enable_asio" };
@@ -211,7 +215,7 @@ const SettingsKey LAST_USERNAME_KEY    = { "username" };
 const SettingsKey LAST_SERVER_NAME_KEY = { "server_name" };
 
 // Updates
-const SettingsKey CHECK_FOR_UPDATES_KEY        = { "check_for_updates" };
+const SettingsKey CHECK_FOR_FORK_UPDATES_KEY   = { "check_for_fork_updates" };
 const SettingsKey CHECK_FOR_PLUGIN_UPDATES_KEY = { "check_for_plugin_updates" };
 const SettingsKey AUTO_UPDATE_PLUGINS_KEY      = { "auto_update_plugins" };
 

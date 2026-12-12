@@ -134,9 +134,8 @@ static int getModeInternal() {
 OverlayExclusionMode SettingsGetExclusionMode() {
 	int mode = getModeInternal();
 	if (mode == -1) {
-		// If no exclusion mode is set in the registry,
-		// use the launcher filter.
-		return LauncherFilterExclusionMode;
+		// Match the legacy overlay behavior when no exclusion mode has been configured.
+		return BlacklistExclusionMode;
 	}
 	return static_cast< OverlayExclusionMode >(mode);
 }

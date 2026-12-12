@@ -53,7 +53,9 @@
 #include "UserLocalVolumeSlider.h"
 #include "UserModel.h"
 #include "Utils.h"
-#include "VersionCheck.h"
+#ifndef NO_FORK_UPDATE_CHECK
+#	include "VersionCheck.h"
+#endif
 #include "ViewCert.h"
 #include "VoiceRecorderDialog.h"
 #include "Global.h"
@@ -67,6 +69,7 @@
 #endif
 
 #include <QAccessible>
+#include <QtCore/QBuffer>
 #include <QtCore/QStandardPaths>
 #include <QtCore/QUrlQuery>
 #include <QtGui/QClipboard>
@@ -165,6 +168,9 @@ MainWindow::MainWindow(QWidget *p)
 	createActions();
 	setupUi(this);
 	setupGui();
+#ifdef NO_FORK_UPDATE_CHECK
+	qaHelpVersionCheck->setVisible(false);
+#endif
 	connect(qmUser, SIGNAL(aboutToShow()), this, SLOT(qmUser_aboutToShow()));
 	connect(qmChannel, SIGNAL(aboutToShow()), this, SLOT(qmChannel_aboutToShow()));
 	connect(qmListener, SIGNAL(aboutToShow()), this, SLOT(qmListener_aboutToShow()));
@@ -417,10 +423,12 @@ void MainWindow::createActions() {
 	gsHelpAboutQt->setObjectName(QLatin1String("gsHelpAboutQt"));
 	gsHelpAboutQt->qsWhatsThis = tr("This will open the about Qt dialog");
 
+#ifndef NO_FORK_UPDATE_CHECK
 	gsHelpVersionCheck =
 		new GlobalShortcut(this, GlobalShortcutType::HelpVersionCheck, tr("Check for update", "Global Shortcut"));
 	gsHelpVersionCheck->setObjectName(QLatin1String("gsHelpVersionCheck"));
 	gsHelpVersionCheck->qsWhatsThis = tr("This will check if mumble is up to date");
+#endif
 
 #ifndef Q_OS_MAC
 	qstiIcon->show();
@@ -562,18 +570,7 @@ void MainWindow::setupGui() {
 }
 
 void MainWindow::updateWindowTitle() {
-	QString title;
-	if (Global::get().s.bMinimalView) {
-		title = tr("Mumble - Minimal View");
-	} else {
-		title = tr("Mumble");
-	}
-
-	if (!Global::get().windowTitlePostfix.isEmpty()) {
-		title += QString::fromLatin1(" | %1").arg(Global::get().windowTitlePostfix);
-	}
-
-	setWindowTitle(title);
+	setWindowTitle(QStringLiteral("Mumble VoIP"));
 }
 
 void MainWindow::updateToolbar() {
@@ -1586,6 +1583,12 @@ void MainWindow::on_qaServerConnect_triggered(bool autoconnect) {
 void MainWindow::on_Reconnect_timeout() {
 	if (Global::get().sh->isRunning())
 		return;
+
+	QString host, username, password;
+	unsigned short port;
+	Global::get().sh->getConnectionInfo(host, port, username, password);
+	Global::get().sh->setConnectionInfo(host, port, username, password);
+
 	Global::get().l->log(Log::Information, tr("Reconnecting."));
 	Global::get().sh->start(QThread::TimeCriticalPriority);
 }
@@ -2858,9 +2861,11 @@ void MainWindow::on_qaHelpAboutQt_triggered() {
 	openAboutQtDialog();
 }
 
+#ifndef NO_FORK_UPDATE_CHECK
 void MainWindow::on_qaHelpVersionCheck_triggered() {
 	versionCheck();
 }
+#endif
 
 void MainWindow::on_gsMuteSelf_down(QVariant v) {
 	int val = v.toInt();
@@ -3410,6 +3415,7 @@ void MainWindow::on_gsHelpAboutQt_triggered(bool down, QVariant) {
 	openAboutQtDialog();
 }
 
+#ifndef NO_FORK_UPDATE_CHECK
 void MainWindow::on_gsHelpVersionCheck_triggered(bool down, QVariant) {
 	if (!down) {
 		return;
@@ -3417,6 +3423,7 @@ void MainWindow::on_gsHelpVersionCheck_triggered(bool down, QVariant) {
 
 	versionCheck();
 }
+#endif
 
 
 void MainWindow::whisperReleased(QVariant scdata) {
@@ -4216,9 +4223,11 @@ void MainWindow::openAboutQtDialog() {
 	QMessageBox::aboutQt(this, tr("About Qt"));
 }
 
+#ifndef NO_FORK_UPDATE_CHECK
 void MainWindow::versionCheck() {
 	new VersionCheck(false, this);
 }
+#endif
 
 void MainWindow::on_muteCuePopup_triggered() {
 	if (Global::get().s.muteCueShown || Global::get().inConfigUI) {

@@ -17,7 +17,6 @@
 #include "Mumble.pb.h"
 #include "MumbleProtocol.h"
 #include "QtUtils.h"
-#include "Usage.h"
 #include "UserLocalNicknameDialog.h"
 
 #include "ui_MainWindow.h"
@@ -107,7 +106,10 @@ public:
 	GlobalShortcut *gsSelfRegister, *gsAudioStats;
 	GlobalShortcut *gsConfigDialog, *gsAudioWizard, *gsConfigCert;
 	GlobalShortcut *gsAudioTTS;
-	GlobalShortcut *gsHelpAbout, *gsHelpAboutQt, *gsHelpVersionCheck;
+	GlobalShortcut *gsHelpAbout, *gsHelpAboutQt;
+#ifndef NO_FORK_UPDATE_CHECK
+	GlobalShortcut *gsHelpVersionCheck;
+#endif
 
 	DockTitleBar *dtbLogDockTitle, *dtbChatDockTitle;
 
@@ -157,7 +159,6 @@ public:
 	unsigned int uiNewHardware;
 #endif
 protected:
-	Usage uUsage;
 	QTimer *qtReconnect;
 
 	QList< QAction * > qlServerActions;
@@ -294,7 +295,9 @@ public slots:
 	void on_qaHelpWhatsThis_triggered();
 	void on_qaHelpAbout_triggered();
 	void on_qaHelpAboutQt_triggered();
+#ifndef NO_FORK_UPDATE_CHECK
 	void on_qaHelpVersionCheck_triggered();
+#endif
 	void on_qaQuit_triggered();
 	void on_qaHide_triggered();
 	void on_qteChat_tabPressed();
@@ -342,7 +345,9 @@ public slots:
 	void on_gsAudioTTS_triggered(bool, QVariant);
 	void on_gsHelpAbout_triggered(bool, QVariant);
 	void on_gsHelpAboutQt_triggered(bool, QVariant);
+#ifndef NO_FORK_UPDATE_CHECK
 	void on_gsHelpVersionCheck_triggered(bool, QVariant);
+#endif
 
 	void on_Reconnect_timeout();
 	void on_Icon_activated(QSystemTrayIcon::ActivationReason);
@@ -441,7 +446,9 @@ public:
 	void enableAudioTTS(bool enable);
 	void openAboutDialog();
 	void openAboutQtDialog();
+#ifndef NO_FORK_UPDATE_CHECK
 	void versionCheck();
+#endif
 };
 
 #endif

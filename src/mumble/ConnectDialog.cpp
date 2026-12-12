@@ -13,6 +13,7 @@
 #include "Database.h"
 #include "ServerHandler.h"
 #include "ServerResolver.h"
+#include "TunnelList.h"
 #include "Utils.h"
 #include "WebFetch.h"
 #include "Global.h"
@@ -1046,6 +1047,7 @@ ConnectDialog::ConnectDialog(QWidget *p, bool autoconnect) : QDialog(p), bAutoCo
 
 	QList< QTreeWidgetItem * > ql;
 	QList< FavoriteServer > favorites = Global::get().db->getFavorites();
+	qmPingCache                       = Global::get().db->getPingCache();
 
 	foreach (const FavoriteServer &fs, favorites) {
 		ServerItem *si = new ServerItem(fs);
@@ -1086,8 +1088,6 @@ ConnectDialog::ConnectDialog(QWidget *p, bool autoconnect) : QDialog(p), bAutoCo
 
 	qtwServers->setCurrentItem(nullptr);
 	bLastFound = false;
-
-	qmPingCache = Global::get().db->getPingCache();
 
 	setTabOrder(qtwServers, qleSearchServername);
 	setTabOrder(qleSearchServername, qcbSearchLocation);
@@ -1626,6 +1626,8 @@ void ConnectDialog::addCountriesToSearchLocation() const {
 }
 
 void ConnectDialog::startDns(ServerItem *si) {
+	applyCachedPing(si);
+
 	if (!bAllowHostLookup) {
 		return;
 	}
@@ -1670,6 +1672,26 @@ void ConnectDialog::startDns(ServerItem *si) {
 			qlDNSLookup.prepend(unresolved);
 	}
 	qhDNSWait[unresolved].insert(si);
+}
+
+void ConnectDialog::applyCachedPing(ServerItem *si) {
+	if (!si || si->uiRecv > 0 || si->qsHostname.isEmpty() || si->usPort == 0) {
+		return;
+	}
+	if (!TunnelList::isSupportedServerHostname(si->qsHostname)
+		|| Global::get().db->getPreferredTunnel(si->qsHostname, si->usPort).isEmpty()) {
+		return;
+	}
+
+	const unsigned int ping = qmPingCache.value(UnresolvedServerAddress(si->qsHostname, si->usPort));
+	if (ping == 0) {
+		return;
+	}
+
+	si->uiPing     = ping;
+	si->uiPingSort = ping;
+	si->dPing      = static_cast< double >(ping) * 1000.0;
+	si->setDatas();
 }
 
 void ConnectDialog::stopDns(ServerItem *si) {

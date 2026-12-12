@@ -28,6 +28,9 @@ static ConfigRegistrar registrarNetworkConfig(1300, NetworkConfigNew);
 
 NetworkConfig::NetworkConfig(Settings &st) : ConfigWidget(st) {
 	setupUi(this);
+#ifdef NO_FORK_UPDATE_CHECK
+	qcbAutoUpdate->hide();
+#endif
 }
 
 QString NetworkConfig::title() const {
@@ -66,10 +69,13 @@ void NetworkConfig::load(const Settings &r) {
 	loadCheckBox(qcbHideOS, s.bHideOS);
 
 	const QSignalBlocker blocker(qcbAutoUpdate);
-	loadCheckBox(qcbAutoUpdate, r.bUpdateCheck);
+#ifdef NO_FORK_UPDATE_CHECK
+	qcbAutoUpdate->setChecked(false);
+#else
+	loadCheckBox(qcbAutoUpdate, r.bForkUpdateCheck);
+#endif
 	loadCheckBox(qcbPluginUpdateCheck, r.bPluginCheck);
 	loadCheckBox(qcbPluginAutoUpdate, r.bPluginAutoUpdate);
-	loadCheckBox(qcbUsage, r.bUsage);
 }
 
 void NetworkConfig::save() const {
@@ -87,10 +93,14 @@ void NetworkConfig::save() const {
 	s.qsProxyUsername = qleUsername->text();
 	s.qsProxyPassword = qlePassword->text();
 
-	s.bUpdateCheck      = qcbAutoUpdate->isChecked();
+#ifdef NO_FORK_UPDATE_CHECK
+	s.bForkUpdateCheck  = false;
+#else
+	s.bForkUpdateCheck  = qcbAutoUpdate->isChecked();
+#endif
 	s.bPluginCheck      = qcbPluginUpdateCheck->isChecked();
 	s.bPluginAutoUpdate = qcbPluginAutoUpdate->isChecked();
-	s.bUsage            = qcbUsage->isChecked();
+	s.bUsage            = false;
 }
 
 static QNetworkProxy::ProxyType local_to_qt_proxy(Settings::ProxyType pt) {
@@ -156,16 +166,10 @@ void NetworkConfig::on_qcbAutoUpdate_stateChanged(int state) {
 	if (state == Qt::Checked) {
 		QMessageBox msgBox;
 		msgBox.setText(
-			QObject::tr("<p>You're using a Mumble version that <b>explicitly disabled</b> update-checks.</p>"
-						"<p>This means that the update notification you might receive by using this option will "
-						"<b>most likely be meaningless</b> for you.</p>"));
+			QObject::tr("<p>This build disables automatic update checks by default.</p>"
+						"<p>If enabled, the check contacts only the Mumble VoIP owner's release repository.</p>"));
 		msgBox.setInformativeText(
-			QObject::tr("<p>If you're using Linux this is most likely because you are using a "
-						"version from your distribution's package repository that have their own update cycles.</p>"
-						"<p>If you want to always have the most recent Mumble version, you should consider using a "
-						"different method of installation.\n"
-						"See <a href=\"https://github.com/mumble-voip/mumble\">the project repository</a> for what "
-						"alternatives there are.</p>"));
+			QObject::tr("<p>The check only reports newer versions. It does not download or run an installer.</p>"));
 		msgBox.setIcon(QMessageBox::Warning);
 		msgBox.exec();
 	}

@@ -9,9 +9,7 @@
 #include "MumblePlugin.h"
 #undef MUMBLE_PLUGIN_NO_DEFAULT_FUNCTION_DEFINITIONS
 
-#include <codecvt>
 #include <cstdlib>
-#include <locale>
 #include <map>
 #include <string.h>
 #include <wchar.h>
@@ -195,9 +193,7 @@ uint8_t LegacyPlugin::initPositionalData(const char *const *programNames, const 
 		std::multimap< std::wstring, unsigned long long int > pidMap;
 
 		for (size_t i = 0; i < programCount; i++) {
-			std::string currentName = programNames[i];
-			std::wstring currentNameWstr =
-				std::wstring_convert< std::codecvt_utf8< wchar_t > >().from_bytes(currentName);
+			std::wstring currentNameWstr = QString::fromUtf8(programNames[i]).toStdWString();
 
 			pidMap.insert(std::pair< std::wstring, unsigned long long int >(currentNameWstr, programPIDs[i]));
 		}

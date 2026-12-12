@@ -229,6 +229,11 @@ Database::Database(const QString &dbname) {
 	execQueryAndLogFailure(
 		query,
 		QLatin1String("CREATE UNIQUE INDEX IF NOT EXISTS `pingcache_host_port` ON `pingcache`(`hostname`,`port`)"));
+	execQueryAndLogFailure(query, QLatin1String("CREATE TABLE IF NOT EXISTS `tunnelcache` (`id` INTEGER PRIMARY KEY "
+												"AUTOINCREMENT, `hostname` TEXT, `port` INTEGER, `tunnel` TEXT)"));
+	execQueryAndLogFailure(
+		query,
+		QLatin1String("CREATE UNIQUE INDEX IF NOT EXISTS `tunnelcache_host_port` ON `tunnelcache`(`hostname`,`port`)"));
 
 	execQueryAndLogFailure(query, QLatin1String("DELETE FROM `comments` WHERE `seen` < datetime('now', '-1 years')"));
 	execQueryAndLogFailure(query, QLatin1String("DELETE FROM `blobs` WHERE `seen` < datetime('now', '-1 months')"));
@@ -470,6 +475,47 @@ void Database::setPingCache(const QMap< UnresolvedServerAddress, unsigned int > 
 	}
 
 	db.commit();
+}
+
+void Database::setPing(const UnresolvedServerAddress &address, unsigned int ping) {
+	if (!address.isValid()) {
+		return;
+	}
+
+	QSqlQuery query(db);
+	query.prepare(QLatin1String("INSERT OR REPLACE INTO `pingcache` (`hostname`, `port`, `ping`) VALUES (?,?,?)"));
+	query.addBindValue(address.hostname);
+	query.addBindValue(address.port);
+	query.addBindValue(ping);
+	execQueryAndLogFailure(query);
+}
+
+QString Database::getPreferredTunnel(const QString &hostname, unsigned short port) {
+	QSqlQuery query(db);
+	query.prepare(QLatin1String("SELECT `tunnel` FROM `tunnelcache` WHERE `hostname` = ? AND `port` = ?"));
+	query.addBindValue(hostname.toLower());
+	query.addBindValue(port);
+	execQueryAndLogFailure(query);
+	return query.next() ? query.value(0).toString() : QString();
+}
+
+void Database::setPreferredTunnel(const QString &hostname, unsigned short port, const QString &tunnelHostname) {
+	if (hostname.isEmpty() || port == 0 || tunnelHostname.isEmpty()) {
+		return;
+	}
+
+	QSqlQuery query(db);
+	query.prepare(QLatin1String("REPLACE INTO `tunnelcache` (`hostname`, `port`, `tunnel`) VALUES (?, ?, ?)"));
+	query.addBindValue(hostname.toLower());
+	query.addBindValue(port);
+	query.addBindValue(tunnelHostname.toLower());
+	execQueryAndLogFailure(query);
+}
+
+void Database::clearPreferredTunnels() {
+	QSqlQuery query(db);
+	query.prepare(QLatin1String("DELETE FROM `tunnelcache`"));
+	execQueryAndLogFailure(query);
 }
 
 bool Database::seenComment(const QString &hash, const QByteArray &commenthash) {

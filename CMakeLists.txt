@@ -15,6 +15,11 @@ endif()
 
 set(BUILD_NUMBER CACHE STRING "The build number of the current build. Will be used in Mumble's version to make sure newer builds upgrade older installations properly.")
 set(BUILD_RELEASE_DATE CACHE STRING "The release date to be used in the generated appstream metadata.")
+set(MUMBLE_VERSION_SUFFIX "" CACHE STRING "Optional suffix appended to the displayed Mumble version.")
+
+if(NOT "${MUMBLE_VERSION_SUFFIX}" STREQUAL "" AND NOT "${MUMBLE_VERSION_SUFFIX}" MATCHES "^[A-Za-z0-9][A-Za-z0-9-]*$")
+	message(FATAL_ERROR "MUMBLE_VERSION_SUFFIX must contain only letters, digits, and hyphens, and start with a letter or digit")
+endif()
 
 if ("${BUILD_NUMBER}" STREQUAL "")
 	if(packaging)
@@ -170,6 +175,10 @@ endif()
 
 # Make the build year accessible as a macro
 add_compile_definitions(MUMBLE_BUILD_YEAR=${MUMBLE_BUILD_YEAR})
+
+if(NOT "${MUMBLE_VERSION_SUFFIX}" STREQUAL "")
+	add_compile_definitions("MUMBLE_VERSION_SUFFIX=${MUMBLE_VERSION_SUFFIX}")
+endif()
 
 # Make sure that math constants are always defined
 add_compile_definitions(_USE_MATH_DEFINES)

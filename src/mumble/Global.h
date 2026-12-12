@@ -34,6 +34,7 @@ class OverlayClient;
 class LogEmitter;
 class DeveloperConsole;
 class TalkingUI;
+class TunnelManager;
 
 class QNetworkAccessManager;
 
@@ -67,6 +68,7 @@ public:
 	LCD *lcd;
 	Zeroconf *zeroconf;
 	QNetworkAccessManager *nam;
+	TunnelManager *tunnelManager;
 	QSharedPointer< LogEmitter > le;
 	DeveloperConsole *c;
 	TalkingUI *talkingUI;

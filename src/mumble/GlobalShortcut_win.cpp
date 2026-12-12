@@ -22,12 +22,12 @@
 #	include "GKey.h"
 #endif
 
-#include <codecvt>
 #include <iomanip>
 #include <mutex>
 #include <sstream>
 
 #include <QUuid>
+#include <QtCore/QDebug>
 
 extern "C" {
 // clang-format off
@@ -686,15 +686,15 @@ GlobalShortcutWin::DeviceMap::iterator GlobalShortcutWin::addDevice(const HANDLE
 				name.clear();
 				name.resize(127);
 
-				std::wstring_convert< std::codecvt_utf8_utf16< wchar_t > > conv;
-
 				if (HidD_GetManufacturerString(handle, &name[0], static_cast< ULONG >(sizeof(wchar_t) * name.size()))) {
-					nameStream << ' ' << conv.to_bytes(name);
+					nameStream << ' '
+							   << QString::fromWCharArray(name.data(), static_cast< int >(name.size())).toStdString();
 					name.clear();
 				}
 
 				if (HidD_GetProductString(handle, &name[0], static_cast< ULONG >(sizeof(wchar_t) * name.size()))) {
-					nameStream << ' ' << conv.to_bytes(name);
+					nameStream << ' '
+							   << QString::fromWCharArray(name.data(), static_cast< int >(name.size())).toStdString();
 				}
 
 				CloseHandle(handle);

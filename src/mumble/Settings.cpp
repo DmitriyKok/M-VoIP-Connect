@@ -23,6 +23,7 @@
 #include "../../overlay/overlay.h"
 
 #include <QByteArray>
+#include <QCoreApplication>
 #include <QDataStream>
 #include <QFileInfo>
 #include <QImageReader>
@@ -233,8 +234,15 @@ void Settings::load(const QString &path) {
 		stream >> settingsJSON;
 
 		settingsJSON.get_to(*this);
+		bUsage = false;
 
-		if (!mumbleQuitNormally) {
+#ifdef NO_FORK_UPDATE_CHECK
+		bForkUpdateCheck = false;
+#endif
+
+		const bool isAutomaticCrashRestart =
+			QCoreApplication::arguments().contains(QLatin1String("--internal-crash-watchdog-restart"));
+		if (!mumbleQuitNormally && !isAutomaticCrashRestart) {
 			// These settings were saved without Mumble quitting normally afterwards. In order to prevent loading
 			// settings that are causing crashes, we check if we can load the backup instead.
 			if (!path.endsWith(QLatin1String(BACKUP_FILE_EXTENSION))) {
@@ -547,8 +555,11 @@ Settings::Settings() {
 	bHideInTray = !isUnityDesktop && QSystemTrayIcon::isSystemTrayAvailable();
 #endif
 #ifdef NO_UPDATE_CHECK
-	bUpdateCheck = false;
+	bForkUpdateCheck = false;
 	bPluginCheck = false;
+#endif
+#ifdef NO_FORK_UPDATE_CHECK
+	bForkUpdateCheck = false;
 #endif
 #if defined(AUDIO_TEST)
 	lmLoopMode = Server;
@@ -969,13 +980,12 @@ void Settings::legacyLoad(const QString &path) {
 	LOAD(qsLastServer, "ui/server");
 	LOADENUM(ssFilter, "ui/serverfilter");
 
-	LOAD(bUpdateCheck, "ui/updatecheck");
 	LOAD(bPluginCheck, "ui/plugincheck");
 	LOAD(bPluginAutoUpdate, "ui/pluginAutoUpdate");
 
 	LOAD(bHideInTray, "ui/hidetray");
 	LOAD(bStateInTray, "ui/stateintray");
-	LOAD(bUsage, "ui/usage");
+	bUsage = false;
 	LOAD(bShowUserCount, "ui/showusercount");
 	LOAD(bShowVolumeAdjustments, "ui/showVolumeAdjustments");
 	LOAD(bShowNicknamesOnly, "ui/showNicknamesOnly");

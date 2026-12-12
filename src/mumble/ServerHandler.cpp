@@ -28,11 +28,14 @@
 #include "SSL.h"
 #include "ServerResolver.h"
 #include "ServerResolverRecord.h"
+#include "TunnelList.h"
+#include "TunnelManager.h"
 #include "User.h"
 #include "Utils.h"
 #include "Global.h"
 
 #include <QPainter>
+#include <QtCore/QBuffer>
 #include <QtCore/QtEndian>
 #include <QtGui/QImageReader>
 #include <QtNetwork/QSslConfiguration>
@@ -64,6 +67,29 @@
 // Init ServerHandler::nextConnectionID
 int ServerHandler::nextConnectionID = -1;
 QMutex ServerHandler::nextConnectionIDMutex;
+
+namespace {
+constexpr int MaximumDirectConnectionAttempts = 5;
+
+bool shouldTryNextConnection(QAbstractSocket::SocketError error, bool hasCertificateErrors, bool serverRejected) {
+	if (hasCertificateErrors || serverRejected) {
+		// Never route around a certificate or authentication problem: the same
+		// server would reject the connection through a tunnel as well.
+		return false;
+	}
+
+	switch (error) {
+		case QAbstractSocket::ConnectionRefusedError:
+		case QAbstractSocket::SocketTimeoutError:
+		case QAbstractSocket::RemoteHostClosedError:
+		case QAbstractSocket::NetworkError:
+		case QAbstractSocket::SslHandshakeFailedError:
+			return true;
+		default:
+			return false;
+	}
+}
+} // namespace
 
 ServerHandlerMessageEvent::ServerHandlerMessageEvent(const QByteArray &msg, Mumble::Protocol::TCPMessageType type,
 													 bool flush)
@@ -359,13 +385,6 @@ void ServerHandler::hostnameResolved() {
 	ServerResolver *sr                    = qobject_cast< ServerResolver * >(QObject::sender());
 	QList< ServerResolverRecord > records = sr->records();
 
-	// Exit the ServerHandler thread's event loop with an
-	// error code in case our hostname lookup failed.
-	if (records.isEmpty()) {
-		exit(-1);
-		return;
-	}
-
 	// Create the list of target host:port pairs
 	// that the ServerHandler should try to connect to.
 	QList< ServerAddress > ql;
@@ -375,139 +394,205 @@ void ServerHandler::hostnameResolved() {
 			auto sa = ServerAddress(addr, record.port());
 			ql.append(sa);
 			qh[sa] = record.hostname();
+			qInfo("ServerHandler: DNS result for %s: %s:%d (TLS peer hostname %s)",
+				  qUtf8Printable(qsResolutionHostname), qUtf8Printable(sa.host.toString()), static_cast< int >(sa.port),
+				  qUtf8Printable(record.hostname()));
 		}
 	}
 	qlAddresses = ql;
 	qhHostnames = qh;
+	qInfo("ServerHandler: resolved %s to %d address(es)", qUtf8Printable(qsResolutionHostname), qlAddresses.size());
 
-	// Exit the event loop with 'success' status code,
-	// to continue connecting to the server.
-	exit(0);
+	// A failed lookup should not prevent trying the next fallback hostname.
+	exit(qlAddresses.isEmpty() ? -1 : 0);
 }
 
 void ServerHandler::run() {
-	// Resolve the hostname...
-	{
-		ServerResolver sr;
-		QObject::connect(&sr, SIGNAL(resolved()), this, SLOT(hostnameResolved()));
-		sr.resolve(qsHostName, usPort);
-		int ret = exec();
-		if (ret < 0) {
-			qWarning("ServerHandler: failed to resolve hostname");
-			emit error(QAbstractSocket::HostNotFoundError, tr("Unable to resolve hostname"));
-			return;
+	const QStringList hostnames = TunnelList::connectionOrder(qsHostName, bTunnelForced, qslDirectAddresses,
+														  qslTunnelCandidates, qhmTunnelAddresses, qsPreferredRoute);
+	int directConnectionAttempts = 0;
+	qInfo("ServerHandler: connection attempt order for %s:%d (forced tunnel %s): %s", qUtf8Printable(qsHostName),
+		  static_cast< int >(usPort), bTunnelForced ? "enabled" : "disabled",
+		  qUtf8Printable(hostnames.join(QLatin1String(" -> "))));
+	if (hostnames.isEmpty()) {
+		qWarning("ServerHandler: no connection targets are available (forced tunnel mode %s)",
+				 bTunnelForced ? "enabled" : "disabled");
+		emit error(QAbstractSocket::HostNotFoundError,
+				   bTunnelForced ? tr("No enabled tunnels are available") : tr("Unable to resolve hostname"));
+		return;
+	}
+
+	for (int hostnameIndex = 0; hostnameIndex < hostnames.size(); ++hostnameIndex) {
+		qsResolutionHostname = hostnames.at(hostnameIndex);
+		qslPendingHostnames  = hostnames.mid(hostnameIndex + 1);
+		bConnectedViaTunnel =
+			TunnelList::isTunnelTarget(qsResolutionHostname, qslTunnelCandidates, qhmTunnelAddresses);
+		qlAddresses.clear();
+		qhHostnames.clear();
+
+		if (bConnectedViaTunnel) {
+			qInfo("ServerHandler: trying tunnel endpoint %s", qUtf8Printable(qsResolutionHostname));
+		} else if (hostnameIndex > 0) {
+			qInfo("ServerHandler: trying direct server fallback %s", qUtf8Printable(qsResolutionHostname));
+		}
+
+		if (TunnelList::isIPv4Literal(qsResolutionHostname)) {
+			// An IP literal needs no DNS or SRV lookup: connect directly.
+			QHostAddress address(qsResolutionHostname);
+			const ServerAddress sa(address, usPort);
+			qlAddresses.append(sa);
+			qhHostnames[sa] = qsResolutionHostname;
+			qInfo("ServerHandler: using IP literal %s:%d directly", qUtf8Printable(qsResolutionHostname),
+				  static_cast< int >(usPort));
+		} else {
+			ServerResolver sr;
+			QObject::connect(&sr, SIGNAL(resolved()), this, SLOT(hostnameResolved()));
+			sr.resolve(qsResolutionHostname, usPort);
+			if (exec() < 0) {
+				qWarning("ServerHandler: failed to resolve hostname %s", qUtf8Printable(qsResolutionHostname));
+				continue;
+			}
+		}
+
+		while (!qlAddresses.isEmpty()) {
+			saTargetServer = qlAddresses.takeFirst();
+			if (hostnameIndex == 0 && !bTunnelForced && !qslTunnelCandidates.isEmpty()) {
+				++directConnectionAttempts;
+				if (directConnectionAttempts == MaximumDirectConnectionAttempts) {
+					if (!qlAddresses.isEmpty()) {
+						qWarning("ServerHandler: direct connection attempt limit reached (%d); skipping %d remaining "
+								 "address(es) and trying tunnels",
+								 MaximumDirectConnectionAttempts, qlAddresses.size());
+					}
+					qlAddresses.clear();
+				}
+			}
+
+			tConnectionTimeoutTimer = nullptr;
+			qbaDigest               = QByteArray();
+			bStrong                 = true;
+			qtsSock                 = new QSslSocket(this);
+
+			// A tunnel forwards the connection to the original server, so the TLS
+			// certificate still belongs to that server and not to the tunnel host.
+			const bool directServerAddress =
+				TunnelList::isServerAddress(qsResolutionHostname, qsHostName, qslDirectAddresses);
+			const QString peerVerifyName = (bConnectedViaTunnel || directServerAddress)
+										   ? qsHostName
+										   : qhHostnames.value(saTargetServer, qsResolutionHostname);
+			qtsSock->setPeerVerifyName(peerVerifyName);
+
+			if (!Global::get().s.bSuppressIdentity && CertWizard::validateCert(Global::get().s.kpCertificate)) {
+				qtsSock->setPrivateKey(Global::get().s.kpCertificate.second);
+				qtsSock->setLocalCertificate(Global::get().s.kpCertificate.first.at(0));
+				QSslConfiguration config       = qtsSock->sslConfiguration();
+				QList< QSslCertificate > certs = config.caCertificates();
+				certs << Global::get().s.kpCertificate.first;
+				config.setCaCertificates(certs);
+				qtsSock->setSslConfiguration(config);
+			}
+
+			{
+				ConnectionPtr connection(new Connection(this, qtsSock));
+				cConnection = connection;
+
+				// Technically it isn't necessary to reset this flag here since a ServerHandler will not be used
+				// for multiple connections in a row but just in case that at some point it will, we'll reset the
+				// flag here.
+				serverSynchronized = false;
+
+				qlErrors.clear();
+				qscCert.clear();
+
+				connect(qtsSock, &QSslSocket::encrypted, this, &ServerHandler::serverConnectionConnected);
+				connect(qtsSock, &QSslSocket::stateChanged, this, &ServerHandler::serverConnectionStateChanged);
+				connect(connection.get(), &Connection::connectionClosed, this, &ServerHandler::serverConnectionClosed);
+				connect(connection.get(), &Connection::message, this, &ServerHandler::message);
+				connect(connection.get(), &Connection::handleSslErrors, this, &ServerHandler::setSslErrors);
+			}
+			bUdp = false;
+
+#if QT_VERSION >= 0x050500
+			qtsSock->setProtocol(QSsl::TlsV1_0OrLater);
+#elif QT_VERSION >= 0x050400
+			// In Qt 5.4, QSsl::SecureProtocols is equivalent
+			// to "TLSv1.0 or later", which we require.
+			qtsSock->setProtocol(QSsl::SecureProtocols);
+#else
+			qtsSock->setProtocol(QSsl::TlsV1_0);
+#endif
+
+			qInfo("ServerHandler: connecting to %s via %s:%d (TLS peer %s; tunnel connection %s)",
+				  qUtf8Printable(qsResolutionHostname), qUtf8Printable(saTargetServer.host.toString()),
+				  static_cast< int >(saTargetServer.port), qUtf8Printable(peerVerifyName),
+				  bConnectedViaTunnel ? "yes" : "no");
+			qtsSock->connectToHost(saTargetServer.host.toAddress(), saTargetServer.port);
+
+			tTimestamp.restart();
+
+			// Setup ping timer;
+			QTimer *ticker = new QTimer(this);
+			connect(ticker, SIGNAL(timeout()), this, SLOT(sendPing()));
+			ticker->start(Global::get().s.iPingIntervalMsec);
+
+			Global::get().mw->rtLast = MumbleProto::Reject_RejectType_None;
+
+			accUDP = accTCP    = accClean;
+			serverSyncReceived = false;
+			serverRejected     = false;
+			tunnelPingSaved    = false;
+
+			m_version   = Version::UNKNOWN;
+			qsRelease   = QString();
+			qsOS        = QString();
+			qsOSVersion = QString();
+
+			const int ret = exec();
+			qInfo("ServerHandler: connection event loop for %s via %s:%d ended with code %d",
+				  qUtf8Printable(qsResolutionHostname), qUtf8Printable(saTargetServer.host.toString()),
+				  static_cast< int >(saTargetServer.port), ret);
+
+			if (qusUdp) {
+				QMutexLocker qml(&qmUdp);
+
+#ifdef Q_OS_WIN
+				if (hQoS) {
+					if (!QOSRemoveSocketFromFlow(hQoS, 0, dwFlowUDP, 0)) {
+						qWarning("ServerHandler: Failed to remove UDP from QoS. QOSRemoveSocketFromFlow() failed with "
+								 "error %lu!",
+								 GetLastError());
+					}
+
+					dwFlowUDP = 0;
+				}
+#endif
+				delete qusUdp;
+				qusUdp = nullptr;
+			}
+
+			ticker->stop();
+
+			ConnectionPtr cptr(cConnection);
+			if (cptr) {
+				cptr->disconnectSocket(true);
+			}
+
+			cConnection.reset();
+			while (!cptr.unique()) {
+				msleep(100);
+			}
+			delete qtsSock;
+			delete tConnectionTimeoutTimer;
+
+			if (ret != -2) {
+				qInfo("ServerHandler: stopping fallback after connection attempt to %s",
+					  qUtf8Printable(qsResolutionHostname));
+				return;
+			}
 		}
 	}
 
-	QList< ServerAddress > targetAddresses(qlAddresses);
-	bool shouldTryNextTargetServer = true;
-	do {
-		saTargetServer = qlAddresses.takeFirst();
-
-		tConnectionTimeoutTimer = nullptr;
-		qbaDigest               = QByteArray();
-		bStrong                 = true;
-		qtsSock                 = new QSslSocket(this);
-		qtsSock->setPeerVerifyName(qhHostnames[saTargetServer]);
-
-		if (!Global::get().s.bSuppressIdentity && CertWizard::validateCert(Global::get().s.kpCertificate)) {
-			qtsSock->setPrivateKey(Global::get().s.kpCertificate.second);
-			qtsSock->setLocalCertificate(Global::get().s.kpCertificate.first.at(0));
-			QSslConfiguration config       = qtsSock->sslConfiguration();
-			QList< QSslCertificate > certs = config.caCertificates();
-			certs << Global::get().s.kpCertificate.first;
-			config.setCaCertificates(certs);
-			qtsSock->setSslConfiguration(config);
-		}
-
-		{
-			ConnectionPtr connection(new Connection(this, qtsSock));
-			cConnection = connection;
-
-			// Technically it isn't necessary to reset this flag here since a ServerHandler will not be used
-			// for multiple connections in a row but just in case that at some point it will, we'll reset the
-			// flag here.
-			serverSynchronized = false;
-
-			qlErrors.clear();
-			qscCert.clear();
-
-			connect(qtsSock, &QSslSocket::encrypted, this, &ServerHandler::serverConnectionConnected);
-			connect(qtsSock, &QSslSocket::stateChanged, this, &ServerHandler::serverConnectionStateChanged);
-			connect(connection.get(), &Connection::connectionClosed, this, &ServerHandler::serverConnectionClosed);
-			connect(connection.get(), &Connection::message, this, &ServerHandler::message);
-			connect(connection.get(), &Connection::handleSslErrors, this, &ServerHandler::setSslErrors);
-		}
-		bUdp = false;
-
-
-#if QT_VERSION >= 0x050500
-		qtsSock->setProtocol(QSsl::TlsV1_0OrLater);
-#elif QT_VERSION >= 0x050400
-		// In Qt 5.4, QSsl::SecureProtocols is equivalent
-		// to "TLSv1.0 or later", which we require.
-		qtsSock->setProtocol(QSsl::SecureProtocols);
-#else
-		qtsSock->setProtocol(QSsl::TlsV1_0);
-#endif
-
-		qtsSock->connectToHost(saTargetServer.host.toAddress(), saTargetServer.port);
-
-		tTimestamp.restart();
-
-		// Setup ping timer;
-		QTimer *ticker = new QTimer(this);
-		connect(ticker, SIGNAL(timeout()), this, SLOT(sendPing()));
-		ticker->start(Global::get().s.iPingIntervalMsec);
-
-		Global::get().mw->rtLast = MumbleProto::Reject_RejectType_None;
-
-		accUDP = accTCP = accClean;
-
-		m_version   = Version::UNKNOWN;
-		qsRelease   = QString();
-		qsOS        = QString();
-		qsOSVersion = QString();
-
-		int ret = exec();
-		if (ret == -2) {
-			shouldTryNextTargetServer = true;
-		} else {
-			shouldTryNextTargetServer = false;
-		}
-
-		if (qusUdp) {
-			QMutexLocker qml(&qmUdp);
-
-#ifdef Q_OS_WIN
-			if (hQoS) {
-				if (!QOSRemoveSocketFromFlow(hQoS, 0, dwFlowUDP, 0)) {
-					qWarning("ServerHandler: Failed to remove UDP from QoS. QOSRemoveSocketFromFlow() failed with "
-							 "error %lu!",
-							 GetLastError());
-				}
-
-				dwFlowUDP = 0;
-			}
-#endif
-			delete qusUdp;
-			qusUdp = nullptr;
-		}
-
-		ticker->stop();
-
-		ConnectionPtr cptr(cConnection);
-		if (cptr) {
-			cptr->disconnectSocket(true);
-		}
-
-		cConnection.reset();
-		while (!cptr.unique()) {
-			msleep(100);
-		}
-		delete qtsSock;
-		delete tConnectionTimeoutTimer;
-	} while (shouldTryNextTargetServer && !qlAddresses.isEmpty());
+	emit error(QAbstractSocket::HostNotFoundError, tr("Unable to resolve any server address"));
 }
 
 #ifdef Q_OS_WIN
@@ -555,8 +640,12 @@ void ServerHandler::setSslErrors(const QList< QSslError > &errors) {
 		&& (QString::fromLatin1(qscCert.at(0).digest(QCryptographicHash::Sha1).toHex())
 			== database->getDigest(qsHostName, usPort)))
 		connection->proceedAnyway();
-	else
+	else {
 		qlErrors = newErrors;
+		qWarning("ServerHandler: TLS certificate validation failed for %s via %s (%d SSL error(s)); tunnel fallback is "
+				 "not triggered for certificate errors",
+				 qUtf8Printable(qsHostName), qUtf8Printable(qsResolutionHostname), newErrors.size());
+	}
 }
 
 void ServerHandler::sendPing() {
@@ -656,6 +745,18 @@ void ServerHandler::message(Mumble::Protocol::TCPMessageType type, const QByteAr
 			connection->csCrypt->uiRemoteResync = msg.resync();
 			accTCP(static_cast< double >(tTimestamp.elapsed() - msg.timestamp()) / 1000.0);
 
+			if (!tunnelPingSaved && serverSyncReceived && bConnectedViaTunnel
+				&& TunnelList::isSupportedServerHostname(qsHostName)
+				&& TunnelList::isValidTunnelEntry(qsResolutionHostname) && boost::accumulators::count(accTCP) > 0) {
+				const unsigned int ping = static_cast< unsigned int >(boost::accumulators::mean(accTCP) + 0.5);
+				if (ping > 0) {
+					database->setPing(UnresolvedServerAddress(qsHostName, usPort), ping);
+					tunnelPingSaved = true;
+					qInfo("ServerHandler: saved %u ms tunnel route ping for %s:%d via %s", ping,
+						  qUtf8Printable(qsHostName), static_cast< int >(usPort), qUtf8Printable(qsResolutionHostname));
+				}
+			}
+
 			if (((connection->csCrypt->uiRemoteGood == 0) || (connection->csCrypt->uiGood == 0)) && bUdp
 				&& (tTimestamp.elapsed() > 20000000ULL)) {
 				bUdp = false;
@@ -683,6 +784,11 @@ void ServerHandler::message(Mumble::Protocol::TCPMessageType type, const QByteAr
 			}
 		}
 	} else {
+		if (type == Mumble::Protocol::TCPMessageType::ServerSync) {
+			serverSyncReceived = true;
+		} else if (type == Mumble::Protocol::TCPMessageType::Reject) {
+			serverRejected = true;
+		}
 		ServerHandlerMessageEvent *shme = new ServerHandlerMessageEvent(qbaMsg, type, false);
 		QApplication::postEvent(Global::get().mw, shme);
 	}
@@ -705,6 +811,11 @@ void ServerHandler::serverConnectionClosed(QAbstractSocket::SocketError err, con
 	if (c->bDisconnectedEmitted)
 		return;
 	c->bDisconnectedEmitted = true;
+	qWarning("ServerHandler: connection to %s via %s:%d closed (socket error %d: %s; %d address(es) and %d tunnel "
+			 "hostname(s) remain)",
+			 qUtf8Printable(qsResolutionHostname), qUtf8Printable(saTargetServer.host.toString()),
+			 static_cast< int >(saTargetServer.port), static_cast< int >(err), qUtf8Printable(reason),
+			 qlAddresses.size(), qslPendingHostnames.size());
 
 	AudioOutputPtr ao = Global::get().ao;
 	if (ao)
@@ -713,14 +824,18 @@ void ServerHandler::serverConnectionClosed(QAbstractSocket::SocketError err, con
 	// Try next server in the list if possible.
 	// Otherwise, emit disconnect and exit with
 	// a normal status code.
-	if (!qlAddresses.isEmpty()) {
-		if (err == QAbstractSocket::ConnectionRefusedError || err == QAbstractSocket::SocketTimeoutError) {
-			qWarning("ServerHandler: connection attempt to %s:%i failed: %s (%li); trying next server....",
-					 qPrintable(saTargetServer.host.toString()), static_cast< int >(saTargetServer.port),
-					 qPrintable(reason), static_cast< long >(err));
-			exit(-2);
-			return;
-		}
+	if ((!qlAddresses.isEmpty() || !qslPendingHostnames.isEmpty()) && !serverSyncReceived
+		&& shouldTryNextConnection(err, !qlErrors.isEmpty(), serverRejected)) {
+		qWarning("ServerHandler: connection attempt to %s:%i failed: %s (%li); trying next server....",
+				 qPrintable(saTargetServer.host.toString()), static_cast< int >(saTargetServer.port),
+				 qPrintable(reason), static_cast< long >(err));
+		exit(-2);
+		return;
+	}
+	if (!qlAddresses.isEmpty() || !qslPendingHostnames.isEmpty()) {
+		qWarning("ServerHandler: not trying the next address or tunnel after socket error %d", static_cast< int >(err));
+	} else {
+		qInfo("ServerHandler: no server addresses or tunnel hostnames remain after this connection attempt");
 	}
 
 	// Having 2 signals here that basically fire at the same time is wanted behavior!
@@ -904,10 +1019,30 @@ void ServerHandler::serverConnectionConnected() {
 
 void ServerHandler::setConnectionInfo(const QString &host, unsigned short port, const QString &username,
 									  const QString &pw) {
-	qsHostName = host;
-	usPort     = port;
-	qsUserName = username;
-	qsPassword = pw;
+	qsHostName    = host;
+	usPort        = port;
+	qsUserName    = username;
+	qsPassword    = pw;
+	bTunnelForced = Global::get().s.bTunnelForce && TunnelList::isSupportedServerHostname(host);
+
+	qslDirectAddresses.clear();
+	qhmTunnelAddresses.clear();
+	qslTunnelCandidates.clear();
+	if (Global::get().tunnelManager) {
+		qslDirectAddresses = Global::get().tunnelManager->directAddressesForServer(host);
+		qhmTunnelAddresses = Global::get().tunnelManager->tunnelAddresses();
+		qslTunnelCandidates = Global::get().tunnelManager->candidatesForServer(host, Global::get().s);
+	}
+	qsPreferredRoute = Global::get().db->getPreferredTunnel(host, port);
+	const QString preferredTunnel =
+		TunnelList::tunnelHostnameForTarget(qsPreferredRoute, qslTunnelCandidates, qhmTunnelAddresses);
+	qslTunnelCandidates =
+		TunnelList::orderCandidates(qslTunnelCandidates, Global::get().s.qsDefaultTunnel, preferredTunnel);
+	qInfo("ServerHandler: connection requested for %s:%d; fallback %s; forced tunnel %s; direct IPs [%s]; candidates: %s",
+		  qUtf8Printable(host), static_cast< int >(port), Global::get().s.bTunnelFallback ? "enabled" : "disabled",
+		  bTunnelForced ? "enabled" : "disabled", qUtf8Printable(qslDirectAddresses.join(QLatin1String(", "))),
+		  qUtf8Printable(qslTunnelCandidates.isEmpty() ? QLatin1String("<none>")
+													   : qslTunnelCandidates.join(QLatin1String(", "))));
 }
 
 void ServerHandler::getConnectionInfo(QString &host, unsigned short &port, QString &username, QString &pw) const {

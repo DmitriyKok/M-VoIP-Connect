@@ -28,12 +28,12 @@
 #include "ProtoUtils.h"
 #include "ServerHandler.h"
 #include "TalkingUI.h"
+#include "TunnelList.h"
 #include "User.h"
 #include "UserEdit.h"
 #include "UserInformation.h"
 #include "UserModel.h"
 #include "Utils.h"
-#include "VersionCheck.h"
 #include "ViewCert.h"
 #include "crypto/CryptState.h"
 #include "crypto/CryptStateOCB2.h"
@@ -159,6 +159,30 @@ void MainWindow::msgServerSync(const MumbleProto::ServerSync &msg) {
 	unsigned short port;
 
 	Global::get().sh->getConnectionInfo(host, port, uname, pw);
+	const QString connectedHostname = Global::get().sh->qsResolutionHostname;
+	const bool connectedViaTunnel = Global::get().sh->bConnectedViaTunnel;
+	const bool connectedViaDirectAddress =
+		TunnelList::isServerAddress(connectedHostname, host, Global::get().sh->qslDirectAddresses);
+	if (TunnelList::isSupportedServerHostname(host) && connectedViaTunnel
+		&& TunnelList::isValidTunnelEntry(connectedHostname)) {
+		Global::get().db->setPreferredTunnel(host, port, connectedHostname);
+		qInfo("MainWindow: saved successful tunnel %s for %s:%d", qUtf8Printable(connectedHostname),
+			  qUtf8Printable(host), static_cast< int >(port));
+	} else if (connectedViaDirectAddress) {
+		Global::get().db->setPreferredTunnel(host, port, connectedHostname);
+		qInfo("MainWindow: saved successful direct server IP %s for %s:%d", qUtf8Printable(connectedHostname),
+			  qUtf8Printable(host), static_cast< int >(port));
+	}
+
+	const QString escapedHost           = host.toHtmlEscaped();
+	const QString escapedTunnelHostname = connectedHostname.toHtmlEscaped();
+	const QString routeMessage =
+		connectedViaTunnel ? tr("Connected to %1:%2 through tunnel %3.")
+								 .arg(escapedHost)
+								 .arg(port)
+								 .arg(escapedTunnelHostname)
+						   : tr("Connected to %1:%2 directly.").arg(escapedHost).arg(port);
+	Global::get().l->log(Log::Information, routeMessage);
 
 	QList< Shortcut > sc = Global::get().db->getShortcuts(Global::get().sh->qbaDigest);
 	if (!sc.isEmpty()) {

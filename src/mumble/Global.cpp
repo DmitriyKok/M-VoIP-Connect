@@ -96,6 +96,7 @@ Global::Global(const QString &qsConfigPath) {
 	db              = 0;
 	pluginManager   = 0;
 	nam             = 0;
+	tunnelManager   = nullptr;
 	c               = 0;
 	talkingUI       = 0;
 	uiSession       = 0;

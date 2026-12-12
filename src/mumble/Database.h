@@ -61,6 +61,10 @@ public:
 
 	QMap< UnresolvedServerAddress, unsigned int > getPingCache();
 	void setPingCache(const QMap< UnresolvedServerAddress, unsigned int > &cache);
+	void setPing(const UnresolvedServerAddress &address, unsigned int ping);
+	QString getPreferredTunnel(const QString &hostname, unsigned short port);
+	void setPreferredTunnel(const QString &hostname, unsigned short port, const QString &tunnelHostname);
+	void clearPreferredTunnels();
 
 	bool seenComment(const QString &hash, const QByteArray &commenthash);
 	void setSeenComment(const QString &hash, const QByteArray &commenthash);

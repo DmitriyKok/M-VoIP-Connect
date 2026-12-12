@@ -33,7 +33,6 @@
 #include "Channel.h"
 #include "ChannelListenerManager.h"
 #include "ClientUser.h"
-#include "CrashReporter.h"
 #include "EnvUtils.h"
 #include "License.h"
 #include "MumbleApplication.h"
@@ -46,14 +45,19 @@
 #include "TalkingUI.h"
 #include "Themes.h"
 #include "Translations.h"
+#include "TunnelManager.h"
 #include "UserLockFile.h"
 #include "Version.h"
-#include "VersionCheck.h"
+#ifndef NO_FORK_UPDATE_CHECK
+#	include "VersionCheck.h"
+#endif
 #include "Global.h"
 
 #include <QLocale>
 #include <QScreen>
+#include <QtCore/QElapsedTimer>
 #include <QtCore/QProcess>
+#include <QtCore/QThread>
 #include <QtGui/QDesktopServices>
 #include <QtWidgets/QMessageBox>
 
@@ -125,6 +129,225 @@ QPoint getTalkingUIPosition() {
 	return talkingUIPos;
 }
 
+namespace {
+const QString CrashWatchdogArgument      = QLatin1String("--internal-crash-watchdog");
+const QString CrashWatchdogChildArgument = QLatin1String("--internal-crash-watchdog-child");
+const QString CrashWatchdogRestartArgument = QLatin1String("--internal-crash-watchdog-restart");
+
+const int MaximumCrashRestarts       = 3;
+const int InitialCrashRestartDelayMs = 1000;
+const int StableRunDurationMs        = 5 * 60 * 1000;
+
+struct ChildProcessResult {
+	bool started         = false;
+	bool crashed         = false;
+	int exitCode         = 1;
+	qint64 runDurationMsec = 0;
+};
+
+#if defined(Q_OS_WIN)
+QString quoteWindowsArgument(const QString &argument) {
+	QString result = QLatin1String("\"");
+	int backslashCount = 0;
+
+	for (const QChar character : argument) {
+		if (character == QLatin1Char('\\')) {
+			++backslashCount;
+		} else if (character == QLatin1Char('"')) {
+			result += QString(backslashCount * 2 + 1, QLatin1Char('\\'));
+			result += character;
+			backslashCount = 0;
+		} else {
+			result += QString(backslashCount, QLatin1Char('\\'));
+			result += character;
+			backslashCount = 0;
+		}
+	}
+
+	result += QString(backslashCount * 2, QLatin1Char('\\'));
+	result += QLatin1Char('"');
+	return result;
+}
+
+bool launchWindowsProcess(const QString &executable, const QStringList &arguments, bool hidden, HANDLE *processHandle) {
+	if (processHandle) {
+		*processHandle = nullptr;
+	}
+
+	QString commandLine;
+	for (const QString &argument : arguments) {
+		if (!commandLine.isEmpty()) {
+			commandLine += QLatin1Char(' ');
+		}
+		commandLine += quoteWindowsArgument(argument);
+	}
+
+	const std::wstring executablePath = executable.toStdWString();
+	const std::wstring parameters     = commandLine.toStdWString();
+
+	SHELLEXECUTEINFOW executeInfo{};
+	executeInfo.cbSize       = sizeof(executeInfo);
+	executeInfo.fMask        = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC;
+	executeInfo.lpVerb       = L"open";
+	executeInfo.lpFile       = executablePath.c_str();
+	executeInfo.lpParameters = parameters.empty() ? nullptr : parameters.c_str();
+	executeInfo.nShow        = hidden ? SW_HIDE : SW_SHOWNORMAL;
+
+	if (!ShellExecuteExW(&executeInfo)) {
+		qWarning("Crash watchdog: failed to launch %s (Windows error %lu)", qUtf8Printable(executable),
+				 GetLastError());
+		return false;
+	}
+
+	if (processHandle) {
+		*processHandle = executeInfo.hProcess;
+	} else if (executeInfo.hProcess) {
+		CloseHandle(executeInfo.hProcess);
+	}
+
+	return !processHandle || executeInfo.hProcess;
+}
+#endif
+
+bool startCrashWatchdog(const QString &executable, const QStringList &originalArguments) {
+	QStringList arguments = originalArguments;
+	arguments.removeAll(CrashWatchdogArgument);
+	arguments.removeAll(CrashWatchdogChildArgument);
+	arguments.removeAll(CrashWatchdogRestartArgument);
+	arguments.append(CrashWatchdogArgument);
+
+#if defined(Q_OS_WIN)
+	return launchWindowsProcess(executable, arguments, true, nullptr);
+#else
+	return QProcess::startDetached(executable, arguments);
+#endif
+}
+
+ChildProcessResult runMonitoredChild(const QString &executable, const QStringList &originalArguments, bool isCrashRestart) {
+	ChildProcessResult result;
+	QStringList arguments = originalArguments;
+	arguments.removeAll(CrashWatchdogArgument);
+	arguments.removeAll(CrashWatchdogChildArgument);
+	arguments.removeAll(CrashWatchdogRestartArgument);
+	arguments.append(CrashWatchdogChildArgument);
+	if (isCrashRestart) {
+		arguments.append(CrashWatchdogRestartArgument);
+	}
+
+#if defined(Q_OS_WIN)
+	HANDLE processHandle = nullptr;
+	QElapsedTimer runTimer;
+	runTimer.start();
+	if (!launchWindowsProcess(executable, arguments, false, &processHandle) || !processHandle) {
+		if (processHandle) {
+			CloseHandle(processHandle);
+		}
+		return result;
+	}
+	result.started = true;
+
+	const DWORD waitResult = WaitForSingleObject(processHandle, INFINITE);
+	DWORD exitCode         = 1;
+	if (waitResult == WAIT_OBJECT_0 && GetExitCodeProcess(processHandle, &exitCode)) {
+		result.exitCode = static_cast< int >(exitCode);
+		// Windows unhandled exceptions terminate with an NTSTATUS error code.
+		result.crashed = (exitCode & 0xC0000000u) == 0xC0000000u && exitCode != 0xC000013Au;
+	} else {
+		qWarning("Crash watchdog: failed while waiting for Mumble to exit (Windows error %lu)", GetLastError());
+	}
+	result.runDurationMsec = runTimer.elapsed();
+	CloseHandle(processHandle);
+#else
+	QProcess child;
+	QElapsedTimer runTimer;
+	child.start(executable, arguments);
+	if (!child.waitForStarted()) {
+		qWarning("Crash watchdog: failed to start Mumble: %s", qUtf8Printable(child.errorString()));
+		return result;
+	}
+	result.started = true;
+	runTimer.start();
+
+	if (!child.waitForFinished(-1)) {
+		qWarning("Crash watchdog: failed while waiting for Mumble to exit: %s", qUtf8Printable(child.errorString()));
+	} else {
+		result.exitCode = child.exitCode();
+		result.crashed  = child.exitStatus() == QProcess::CrashExit;
+	}
+	result.runDurationMsec = runTimer.elapsed();
+#endif
+	return result;
+}
+
+int runCrashWatchdog(const QString &executable, const QStringList &originalArguments) {
+	int crashRestartCount = 0;
+	bool isCrashRestart   = false;
+
+	while (true) {
+		const ChildProcessResult result = runMonitoredChild(executable, originalArguments, isCrashRestart);
+		if (!result.started || !result.crashed) {
+			return result.exitCode;
+		}
+		isCrashRestart = true;
+
+		if (result.runDurationMsec >= StableRunDurationMs) {
+			crashRestartCount = 0;
+		}
+
+		if (crashRestartCount >= MaximumCrashRestarts) {
+			qWarning("Crash watchdog: Mumble crashed repeatedly; stopping automatic restarts");
+			return result.exitCode;
+		}
+
+		const int delayMsec = InitialCrashRestartDelayMs * (1 << crashRestartCount);
+		++crashRestartCount;
+		qWarning("Crash watchdog: Mumble crashed; restarting in %d ms (restart %d/%d)", delayMsec,
+				 crashRestartCount, MaximumCrashRestarts);
+		QThread::msleep(static_cast< unsigned long >(delayMsec));
+	}
+}
+
+bool handleCrashWatchdogMode(MumbleApplication &application, int &exitCode) {
+	const QStringList arguments = application.arguments();
+	const bool isWatchdog      = arguments.contains(CrashWatchdogArgument);
+	const bool isMonitoredChild = arguments.contains(CrashWatchdogChildArgument);
+
+	if (isWatchdog) {
+		QStringList originalArguments = arguments.mid(1);
+		originalArguments.removeAll(CrashWatchdogArgument);
+		originalArguments.removeAll(CrashWatchdogChildArgument);
+		originalArguments.removeAll(CrashWatchdogRestartArgument);
+		exitCode = runCrashWatchdog(application.applicationFilePath(), originalArguments);
+		return true;
+	}
+
+	if (isMonitoredChild) {
+		return false;
+	}
+
+	// Keep CLI-only commands attached to the invoking terminal instead of hiding their output in the watchdog.
+	for (const QString &argument : arguments) {
+		if (argument == QLatin1String("-h") || argument == QLatin1String("--help")
+			|| argument == QLatin1String("/?") || argument == QLatin1String("--version")
+			|| argument == QLatin1String("-license") || argument == QLatin1String("--license")
+			|| argument == QLatin1String("-authors") || argument == QLatin1String("--authors")
+			|| argument == QLatin1String("-third-party-licenses")
+			|| argument == QLatin1String("--third-party-licenses")
+			|| argument == QLatin1String("--print-translation-dirs") || argument == QLatin1String("rpc")) {
+			return false;
+		}
+	}
+
+	if (startCrashWatchdog(application.applicationFilePath(), arguments.mid(1))) {
+		exitCode = 0;
+		return true;
+	}
+
+	qWarning("Crash watchdog could not be started; running Mumble without automatic crash recovery");
+	return false;
+}
+} // namespace
+
 #ifdef Q_OS_WIN
 // from os_early_win.cpp
 extern int os_early_init();
@@ -168,6 +391,11 @@ int main(int argc, char **argv) {
 #ifdef Q_OS_WIN
 	a.installNativeEventFilter(&a);
 #endif
+
+	int watchdogExitCode = 0;
+	if (handleCrashWatchdogMode(a, watchdogExitCode)) {
+		return watchdogExitCode;
+	}
 
 	MumbleSSL::initialize();
 
@@ -221,7 +449,9 @@ int main(int argc, char **argv) {
 	QStringList pluginsToBeInstalled;
 	if (a.arguments().count() > 1) {
 		for (int i = 1; i < args.count(); ++i) {
-			if (args.at(i) == QLatin1String("-h") || args.at(i) == QLatin1String("--help")
+			if (args.at(i) == CrashWatchdogChildArgument || args.at(i) == CrashWatchdogRestartArgument) {
+				continue;
+			} else if (args.at(i) == QLatin1String("-h") || args.at(i) == QLatin1String("--help")
 #if defined(Q_OS_WIN)
 				|| args.at(i) == QLatin1String("/?")
 #endif
@@ -651,13 +881,9 @@ int main(int argc, char **argv) {
 	NetworkConfig::SetupProxy();
 
 	Global::get().nam = new QNetworkAccessManager();
-
-#ifndef NO_CRASH_REPORT
-	CrashReporter *cr = new CrashReporter();
-	cr->run();
-	delete cr;
-#endif
-
+	Global::get().tunnelManager =
+		new TunnelManager(Global::get().qdBasePath.filePath(QLatin1String("tunnels.json")), &a);
+	Global::get().tunnelManager->refresh();
 	// Initialize database
 	Global::get().db = new Database(QLatin1String("main"));
 
@@ -769,24 +995,19 @@ int main(int argc, char **argv) {
 						   "or you will no longer be able to connect to servers you are registered on."));
 
 #ifdef QT_NO_DEBUG
-	// Only perform the version-check for non-debug builds
-	if (Global::get().s.bUpdateCheck) {
-		// Use different settings for the version checks depending on whether this is a snapshot build
-		// or a normal release build
-#	ifndef SNAPSHOT_BUILD
-		// release build
+#ifndef NO_FORK_UPDATE_CHECK
+	if (Global::get().s.bForkUpdateCheck) {
 		new VersionCheck(true, Global::get().mw);
-#	else
-		// snapshot build
-		new VersionCheck(false, Global::get().mw, true);
-#	endif
 	}
+#endif
 
 	if (Global::get().s.bPluginCheck) {
 		Global::get().pluginManager->checkForPluginUpdates();
 	}
 #else  // QT_NO_DEBUG
-	Global::get().mw->msgBox(MainWindow::tr("Skipping version check in debug mode."));
+#ifndef NO_FORK_UPDATE_CHECK
+	Global::get().mw->msgBox(MainWindow::tr("Skipping update check in debug mode."));
+#endif
 #endif // QT_NO_DEBUG
 
 	if (url.isValid()) {

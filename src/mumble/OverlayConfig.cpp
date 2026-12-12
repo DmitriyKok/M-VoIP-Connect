@@ -157,7 +157,7 @@ OverlayConfig::OverlayConfig(Settings &st)
 										tr("Launcher Filter"));
 	qcbOverlayExclusionMode->insertItem(static_cast< int >(OverlaySettings::WhitelistExclusionMode), tr("Whitelist"));
 	qcbOverlayExclusionMode->insertItem(static_cast< int >(OverlaySettings::BlacklistExclusionMode), tr("Blacklist"));
-	qcbOverlayExclusionMode->setCurrentIndex(static_cast< int >(OverlaySettings::LauncherFilterExclusionMode));
+	qcbOverlayExclusionMode->setCurrentIndex(static_cast< int >(OverlaySettings::BlacklistExclusionMode));
 
 	if (!isInstalled()) {
 		qswOverlayPage->setCurrentWidget(qwOverlayInstall);
