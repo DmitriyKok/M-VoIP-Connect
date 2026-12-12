@@ -44,9 +44,20 @@ void TestTunnelList::parsesPublishedTunnelList() {
 	TunnelList::Configuration configuration;
 	QString error;
 	QVERIFY2(TunnelList::parse(file.readAll(), configuration, &error), qPrintable(error));
-	QCOMPARE(configuration.hostnames, TunnelList::builtInHostnames());
-	QVERIFY(configuration.directAddresses.isEmpty());
-	QVERIFY(configuration.tunnelAddresses.isEmpty());
+	QCOMPARE(configuration.hostnames,
+			 (QStringList{ QStringLiteral("tunnel-fi.mumble-voip.com"), QStringLiteral("tunnel-fr.mumble-voip.com"),
+						  QStringLiteral("tunnel-pl.mumble-voip.com") }));
+	QCOMPARE(configuration.directAddresses.value(QStringLiteral("s1.mumble-voip.com")),
+			 (QStringList{ QStringLiteral("139.100.227.221") }));
+	QCOMPARE(configuration.directAddresses.value(QStringLiteral("s2.mumble-voip.com")),
+			 (QStringList{ QStringLiteral("139.100.227.16") }));
+	QCOMPARE(configuration.tunnelAddresses.size(), 3);
+	QCOMPARE(configuration.tunnelAddresses.value(QStringLiteral("tunnel-fi.mumble-voip.com")),
+			 (QStringList{ QStringLiteral("193.84.2.244") }));
+	QCOMPARE(configuration.tunnelAddresses.value(QStringLiteral("tunnel-fr.mumble-voip.com")),
+			 (QStringList{ QStringLiteral("151.80.146.209") }));
+	QCOMPARE(configuration.tunnelAddresses.value(QStringLiteral("tunnel-pl.mumble-voip.com")),
+			 (QStringList{ QStringLiteral("151.243.196.13") }));
 }
 
 void TestTunnelList::acceptsEmptyTunnelList() {

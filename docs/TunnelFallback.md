@@ -55,6 +55,9 @@ valid, the client uses its built-in list:
 - `151.80.146.209`
 - `151.243.196.13`
 
+The repository's published list currently contains the three hostname tunnels,
+their direct IP fallbacks, and current direct addresses for `s1` and `s2`.
+
 The routesync list is fetched over HTTPS from
 `https://routesync.mumble-voip.com:13546/tunnels.json`. Both sources use this
 schema:
