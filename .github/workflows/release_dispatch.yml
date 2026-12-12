@@ -15,7 +15,26 @@ on:
 jobs:
   dispatch:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
+      - name: Determine whether this is the latest release
+        id: latest
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          latest_tag="$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name)"
+          if [[ -z "$latest_tag" ]]; then
+            echo "::error::Could not determine the latest GitHub release"
+            exit 1
+          fi
+          if [[ "$RELEASE_TAG" == "$latest_tag" ]]; then
+            echo "is_latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_latest=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: "Dispatch release to mumble-docker repo"
         uses: peter-evans/repository-dispatch@v4
         with:
@@ -25,5 +44,5 @@ jobs:
           client-payload: |-
             {
               "tag": "${{ github.event.release.tag_name || github.event.inputs.tag }}",
-              "is_latest": "${{ github.event.release.isLatest || github.event.inputs.is_latest == 'true' }}"
+              "is_latest": "${{ steps.latest.outputs.is_latest || github.event.inputs.is_latest == 'true' }}"
             }
