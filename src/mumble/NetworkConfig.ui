@@ -337,10 +337,10 @@ Prevents the client from sending potentially identifying information about the o
       <item>
        <widget class="QCheckBox" name="qcbAutoUpdate">
         <property name="toolTip">
-          <string>Check for Mumble VoIP releases from the owner's GitHub repository.</string>
+         <string>Check for Mumble VoIP releases from the owner's GitHub repository.</string>
         </property>
         <property name="whatsThis">
-          <string>This checks only the Mumble VoIP release repository on startup. If an update is available, the release page opens only when you choose to open it. No version or device information is sent.</string>
+          <string>This checks for Mumble VoIP releases on startup. On Windows x64, you can download an available update&apos;s installer; other systems can open the release page. Mumble verifies the installer&apos;s SHA-256 checksum before offering to run it. The installer is saved in your local application data folder (or the temporary folder if needed) and is started only after you confirm. No version or device information is sent.</string>
         </property>
         <property name="text">
           <string>Check for Mumble VoIP updates on startup</string>

@@ -169,7 +169,7 @@ void NetworkConfig::on_qcbAutoUpdate_stateChanged(int state) {
 			QObject::tr("<p>This build disables automatic update checks by default.</p>"
 						"<p>If enabled, the check contacts only the Mumble VoIP owner's release repository.</p>"));
 		msgBox.setInformativeText(
-			QObject::tr("<p>The check only reports newer versions. It does not download or run an installer.</p>"));
+			QObject::tr("<p>The check does not download an installer automatically. A download starts only after you choose it, and the installer runs only after checksum verification and your confirmation.</p>"));
 		msgBox.setIcon(QMessageBox::Warning);
 		msgBox.exec();
 	}

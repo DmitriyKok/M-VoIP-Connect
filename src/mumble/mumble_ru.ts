@@ -7457,6 +7457,22 @@ mumble://[&lt;имя пользователя&gt;[:&lt;пароль&gt;]@]&lt;х
         <translation>Проверять обновления при запуске</translation>
     </message>
     <message>
+        <source>Check for Mumble VoIP releases from the owner's GitHub repository.</source>
+        <translation>Проверять наличие выпусков Mumble VoIP в репозитории GitHub разработчика.</translation>
+    </message>
+    <message>
+        <source>This checks for Mumble VoIP releases on startup. On Windows x64, you can download an available update&apos;s installer; other systems can open the release page. Mumble verifies the installer&apos;s SHA-256 checksum before offering to run it. The installer is saved in your local application data folder (or the temporary folder if needed) and is started only after you confirm. No version or device information is sent.</source>
+        <translation>При запуске проверяется наличие новых выпусков Mumble VoIP. В Windows x64 можно скачать установщик обновления; в других системах — открыть страницу выпуска. Перед предложением запустить установщик Mumble проверяет его контрольную сумму SHA-256. Файл сохраняется в локальной папке данных приложения (при необходимости — во временной папке) и запускается только после вашего подтверждения. Номер версии и сведения об устройстве не отправляются.</translation>
+    </message>
+    <message>
+        <source>Check for Mumble VoIP updates on startup</source>
+        <translation>Проверять обновления Mumble VoIP при запуске</translation>
+    </message>
+    <message>
+        <source>The check does not download an installer automatically. A download starts only after you choose it, and the installer runs only after checksum verification and your confirmation.</source>
+        <translation>Проверка не скачивает установщик автоматически. Загрузка начинается только после вашего выбора; установщик запускается лишь после проверки контрольной суммы и вашего подтверждения.</translation>
+    </message>
+    <message>
         <source>Check for new releases of plugins automatically.</source>
         <translation>Автоматически проверять обновления плагинов.</translation>
     </message>
@@ -8450,6 +8466,14 @@ To upgrade these files to their latest versions, click the button below.</source
     <message>
         <source>&lt;p&gt;You&apos;re using a Mumble version that &lt;b&gt;explicitly disabled&lt;/b&gt; update-checks.&lt;/p&gt;&lt;p&gt;This means that the update notification you might receive by using this option will &lt;b&gt;most likely be meaningless&lt;/b&gt; for you.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Вы используете версию Mumble, в которой &lt;b&gt;отключена&lt;/b&gt; проверка обновлений. &lt;/p&gt;&lt;p&gt;Это означает, что уведомление об обновлении, которое вы можете получить с помощью этой опции, скорее всего, будет для вас &lt;b&gt;бессмысленным&lt;/b&gt;.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;This build disables automatic update checks by default.&lt;/p&gt;&lt;p&gt;If enabled, the check contacts only the Mumble VoIP owner&apos;s release repository.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;В этой сборке автоматическая проверка обновлений по умолчанию отключена.&lt;/p&gt;&lt;p&gt;При включении проверка обращается только к репозиторию выпусков Mumble VoIP разработчика.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;The check does not download an installer automatically. A download starts only after you choose it, and the installer runs only after checksum verification and your confirmation.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Проверка не скачивает установщик автоматически. Загрузка начинается только после вашего выбора; установщик запускается лишь после проверки контрольной суммы и вашего подтверждения.&lt;/p&gt;</translation>
     </message>
     <message>
         <source>Talking (muted)</source>
@@ -9695,6 +9719,130 @@ An access token is a text string, which can be used as a password for very simpl
     <message>
         <source>Mumble failed to retrieve version information from the central server.</source>
         <translation>Mumble не удалось получить информацию об обновлениях с центрального сервера.</translation>
+    </message>
+    <message>
+        <source>Mumble VoIP updates</source>
+        <translation>Обновления Mumble VoIP</translation>
+    </message>
+    <message>
+        <source>You are using the latest version of Mumble VoIP (%1).</source>
+        <translation>У вас установлена последняя версия Mumble VoIP (%1).</translation>
+    </message>
+    <message>
+        <source>Mumble VoIP update available</source>
+        <translation>Доступно обновление Mumble VoIP</translation>
+    </message>
+    <message>
+        <source>A newer version of Mumble VoIP is available: %1. You are using version %2.</source>
+        <translation>Доступна новая версия Mumble VoIP: %1. У вас установлена версия %2.</translation>
+    </message>
+    <message>
+        <source>Download update</source>
+        <translation>Скачать обновление</translation>
+    </message>
+    <message>
+        <source>Open release page</source>
+        <translation>Открыть страницу выпуска</translation>
+    </message>
+    <message>
+        <source>The update service is not available.</source>
+        <translation>Служба обновлений недоступна.</translation>
+    </message>
+    <message>
+        <source>Could not create a file for the update in the local or temporary folder.</source>
+        <translation>Не удалось создать файл обновления в локальной или временной папке.</translation>
+    </message>
+    <message>
+        <source>Downloading Mumble VoIP update…</source>
+        <translation>Загрузка обновления Mumble VoIP…</translation>
+    </message>
+    <message>
+        <source>Cancel download</source>
+        <translation>Отменить загрузку</translation>
+    </message>
+    <message>
+        <source>Downloading update</source>
+        <translation>Загрузка обновления</translation>
+    </message>
+    <message>
+        <source>The installer download URL was not allowed.</source>
+        <translation>Адрес загрузки установщика не прошёл проверку безопасности.</translation>
+    </message>
+    <message>
+        <source>The server redirected the installer download to an untrusted address.</source>
+        <translation>Сервер перенаправил загрузку установщика на недоверенный адрес.</translation>
+    </message>
+    <message>
+        <source>Download cancelled</source>
+        <translation>Загрузка отменена</translation>
+    </message>
+    <message>
+        <source>The update download was cancelled.</source>
+        <translation>Загрузка обновления отменена.</translation>
+    </message>
+    <message>
+        <source>The installer is larger than the allowed download limit.</source>
+        <translation>Размер установщика превышает допустимый предел загрузки.</translation>
+    </message>
+    <message>
+        <source>Could not write the downloaded installer: %1</source>
+        <translation>Не удалось записать загруженный установщик: %1</translation>
+    </message>
+    <message>
+        <source>The installer download failed: %1</source>
+        <translation>Не удалось загрузить установщик: %1</translation>
+    </message>
+    <message>
+        <source>The installer server returned HTTP status %1.</source>
+        <translation>Сервер установщика вернул код HTTP %1.</translation>
+    </message>
+    <message>
+        <source>The downloaded installer failed its SHA-256 check. The incomplete or invalid file was discarded.</source>
+        <translation>Контрольная сумма SHA-256 установщика не совпала. Неполный или повреждённый файл удалён.</translation>
+    </message>
+    <message>
+        <source>Could not save the verified installer: %1</source>
+        <translation>Не удалось сохранить проверенный установщик: %1</translation>
+    </message>
+    <message>
+        <source>Update downloaded</source>
+        <translation>Обновление загружено</translation>
+    </message>
+    <message>
+        <source>The installer for Mumble VoIP %1 has been downloaded and verified.</source>
+        <translation>Установщик Mumble VoIP %1 загружен и проверен.</translation>
+    </message>
+    <message>
+        <source>Run installer</source>
+        <translation>Запустить установщик</translation>
+    </message>
+    <message>
+        <source>Open folder</source>
+        <translation>Открыть папку</translation>
+    </message>
+    <message>
+        <source>Could not open the folder containing the downloaded installer.</source>
+        <translation>Не удалось открыть папку с загруженным установщиком.</translation>
+    </message>
+    <message>
+        <source>The verified installer will be started. Windows may ask for administrator permission. Continue?</source>
+        <translation>Будет запущен проверенный установщик. Windows может запросить права администратора. Продолжить?</translation>
+    </message>
+    <message>
+        <source>Could not start the installer. You can open its folder and run it manually.</source>
+        <translation>Не удалось запустить установщик. Вы можете открыть папку и запустить его вручную.</translation>
+    </message>
+    <message>
+        <source>Mumble VoIP update</source>
+        <translation>Обновление Mumble VoIP</translation>
+    </message>
+    <message>
+        <source>Mumble VoIP update check</source>
+        <translation>Проверка обновлений Mumble VoIP</translation>
+    </message>
+    <message>
+        <source>Could not retrieve valid update information from the Mumble VoIP release repository.</source>
+        <translation>Не удалось получить корректную информацию об обновлении из репозитория выпусков Mumble VoIP.</translation>
     </message>
 </context>
 <context>

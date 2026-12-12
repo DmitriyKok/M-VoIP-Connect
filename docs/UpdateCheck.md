@@ -1,21 +1,45 @@
-# Mumble VoIP update checks
+# Mumble VoIP updates
 
-The Mumble VoIP client checks only this repository's GitHub Releases:
+The updater checks only this repository's GitHub Releases:
 
 `https://github.com/DmitriyKok/mumble-voip-client/releases/latest/download/update.json`
 
-Every release intended for the updater must include an `update.json` asset. The current notification-only format is:
+Every release intended for the updater must include an `update.json` asset. The
+Windows x64 format is:
 
 ```json
 {
-  "version": "1.5.942"
+  "version": "1.5.944",
+  "windows-x64": {
+    "sha256": "<64 hexadecimal characters>"
+  }
 }
 ```
 
-The client does not accept a URL from this file. It constructs the release page using the validated version and the fixed repository URL, so a malformed or modified manifest cannot make the updater open a third-party site. Redirects are accepted only over HTTPS from the repository's GitHub release paths or GitHub's release-asset host.
+The client accepts only the numeric version and the SHA-256 digest. It does not
+accept a download URL from the manifest. It constructs the installer URL using
+the fixed repository, version, and asset name:
 
-The check is a plain request for the manifest. It does not send the installed version, operating system, locale, or binary hash. A newer release produces a notification; the client opens the release page only if the user chooses **Open release page**. It does not download or run an installer.
+`https://github.com/DmitriyKok/mumble-voip-client/releases/download/v<version>/mumble_client-<version>-x64.exe`
 
-Version 1.5.941 does not contain this updater, so the first install of 1.5.942 must be done manually. The 1.5.942 release should include the `update.json` asset so later versions can be discovered.
+Manifest and installer redirects are followed manually and only over HTTPS to
+the expected repository release path or GitHub's release asset host. The
+installer download is limited to 256 MiB. The client streams it to a temporary
+file while calculating SHA-256, then atomically saves it only when the digest
+matches the manifest. Invalid, incomplete, oversized, or cancelled downloads
+are discarded.
 
-Builds can disable this feature with `-Dfork-update-check=OFF`. The old `version-check` CMake option and Mumble's official update service are not used.
+The installer is saved under the user's local application data directory, in
+`Mumble/updates`. If that location cannot be written, the updater uses
+`%TEMP%/Mumble/updates`. It never writes the installer into `Program Files`.
+
+On Windows x64, after a successful download the user can run the installer or
+open its folder. Running it requires a separate confirmation; Mumble never
+installs an update silently. Other platforms retain the release-page link.
+Windows may show UAC or SmartScreen warnings because the installer is not
+code-signed.
+
+The update check does not send the installed version, operating system, locale,
+or binary hash. Startup checks only notify the user; downloading starts only
+after the user selects **Download update**. Builds can disable the updater with
+`-Dfork-update-check=OFF`.

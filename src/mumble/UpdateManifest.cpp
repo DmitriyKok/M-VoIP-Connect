@@ -18,15 +18,26 @@ namespace {
 const QString REPOSITORY_PATH = QStringLiteral("/DmitriyKok/mumble-voip-client/releases/");
 const QString RELEASES_HOST  = QStringLiteral("github.com");
 const QString ASSETS_HOST    = QStringLiteral("release-assets.githubusercontent.com");
+const QString INSTALLER_ASSET_PREFIX = QStringLiteral("/github-production-release-asset/");
+
+bool isSecureGitHubUrl(const QUrl &url) {
+	return url.isValid() && url.scheme().compare(QLatin1String("https"), Qt::CaseInsensitive) == 0
+		   && url.userInfo().isEmpty() && (url.port(-1) == -1 || url.port(-1) == 443) && url.fragment().isEmpty();
+}
+
+QString installerPath(Version::full_t version) {
+	const QString versionString = Version::toString(version);
+	return QStringLiteral("/DmitriyKok/mumble-voip-client/releases/download/v%1/mumble_client-%1-x64.exe")
+		.arg(versionString);
+}
 } // namespace
 
 QUrl latestManifestUrl() {
 	return QUrl(QStringLiteral("https://github.com/DmitriyKok/mumble-voip-client/releases/latest/download/update.json"));
 }
 
-bool isAllowedRedirect(const QUrl &url) {
-	if (!url.isValid() || url.scheme() != QLatin1String("https") || !url.userInfo().isEmpty()
-		|| (url.port(-1) != -1 && url.port(-1) != 443)) {
+bool isAllowedManifestRedirect(const QUrl &url) {
+	if (!isSecureGitHubUrl(url)) {
 		return false;
 	}
 
@@ -38,7 +49,33 @@ bool isAllowedRedirect(const QUrl &url) {
 	return host == ASSETS_HOST;
 }
 
-bool parse(const QByteArray &data, Version::full_t &version, QUrl &releaseUrl) {
+bool isAllowedInstallerRedirect(const QUrl &url, Version::full_t version) {
+	if (!isSecureGitHubUrl(url)) {
+		return false;
+	}
+
+	const QString host = url.host().toLower();
+	if (host == RELEASES_HOST) {
+		return url.path().compare(installerPath(version), Qt::CaseSensitive) == 0;
+	}
+
+	return host == ASSETS_HOST && url.path().startsWith(INSTALLER_ASSET_PREFIX, Qt::CaseSensitive);
+}
+
+QUrl releasePageUrl(Version::full_t version) {
+	return QUrl(QStringLiteral("https://github.com/DmitriyKok/mumble-voip-client/releases/tag/v%1")
+				.arg(Version::toString(version)));
+}
+
+QUrl installerDownloadUrl(Version::full_t version) {
+	QUrl url;
+	url.setScheme(QStringLiteral("https"));
+	url.setHost(RELEASES_HOST);
+	url.setPath(installerPath(version));
+	return url;
+}
+
+bool parse(const QByteArray &data, Version::full_t &version, QByteArray &sha256) {
 	QJsonParseError error;
 	const QJsonDocument document = QJsonDocument::fromJson(data, &error);
 	if (error.error != QJsonParseError::NoError || !document.isObject()) {
@@ -47,6 +84,19 @@ bool parse(const QByteArray &data, Version::full_t &version, QUrl &releaseUrl) {
 
 	const QJsonValue versionValue = document.object().value(QStringLiteral("version"));
 	if (!versionValue.isString()) {
+		return false;
+	}
+	const QJsonValue windowsValue = document.object().value(QStringLiteral("windows-x64"));
+	if (!windowsValue.isObject()) {
+		return false;
+	}
+	const QJsonValue sha256Value = windowsValue.toObject().value(QStringLiteral("sha256"));
+	if (!sha256Value.isString()) {
+		return false;
+	}
+	const QByteArray parsedSha256 = sha256Value.toString().toLatin1();
+	static const QRegularExpression sha256Pattern(QStringLiteral("^[A-Fa-f0-9]{64}$"));
+	if (!sha256Pattern.match(QString::fromLatin1(parsedSha256)).hasMatch()) {
 		return false;
 	}
 
@@ -72,11 +122,9 @@ bool parse(const QByteArray &data, Version::full_t &version, QUrl &releaseUrl) {
 		Version::fromComponents(static_cast< Version::component_t >(major), static_cast< Version::component_t >(minor),
 								static_cast< Version::component_t >(patch));
 
-	// Construct the target ourselves rather than trusting any URL from the manifest.
-	const QUrl parsedReleaseUrl(
-		QStringLiteral("https://github.com/DmitriyKok/mumble-voip-client/releases/tag/v%1").arg(versionString));
-	version    = parsedVersion;
-	releaseUrl = parsedReleaseUrl;
+	// The version and digest are the only inputs accepted. Installer URLs are constructed separately.
+	version = parsedVersion;
+	sha256  = parsedSha256.toLower();
 	return true;
 }
 
