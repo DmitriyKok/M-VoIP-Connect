@@ -2,18 +2,20 @@
 
 Голосовой клиент M-VoIP Connect (совместимый с серверами Mumble) для подключения к голосовым серверам [mumble-voip.com](https://mumble-voip.com).
 
-Текущая версия: **1.5.945** (Windows x64).
+Текущая версия: **1.5.946** (Windows x64).
 
 ## Скачать
 
-- **Установщик (EXE)** — [mumble_client-1.5.945-x64.exe](https://github.com/DmitriyKok/M-VoIP-Connect/releases/download/v1.5.945/mumble_client-1.5.945-x64.exe)
-- **MSI-пакет** — [mumble_client-1.5.945-x64.msi](https://github.com/DmitriyKok/M-VoIP-Connect/releases/download/v1.5.945/mumble_client-1.5.945-x64.msi)
+- **Установщик (EXE)** — [M-VoIP-Connect-1.5.946-x64.exe](https://github.com/DmitriyKok/M-VoIP-Connect/releases/download/v1.5.946/M-VoIP-Connect-1.5.946-x64.exe)
+- **MSI-пакет** — [M-VoIP-Connect-1.5.946-x64.msi](https://github.com/DmitriyKok/M-VoIP-Connect/releases/download/v1.5.946/M-VoIP-Connect-1.5.946-x64.msi)
 
 Установщик включает MSI-пакет и Microsoft Visual C++ Runtime — отдельно скачивать их не нужно.
 
+Если у вас установлена версия 1.5.945, выполните эту установку вручную один раз: в старой версии сохранён прежний адрес репозитория. В 1.5.946 адрес обновлён, и дальнейшие обновления будут доступны через клиент.
+
 ## Установка
 
-1. Скачайте mumble_client-1.5.945-x64.exe.
+1. Скачайте M-VoIP-Connect-1.5.946-x64.exe.
 2. Запустите его и следуйте инструкциям мастера установки.
 3. После установки запустите **M-VoIP Connect** из меню «Пуск» и подключитесь к серверу.
 
@@ -23,13 +25,13 @@
 
 | Файл | SHA-256 |
 | --- | --- |
-| `mumble_client-1.5.945-x64.exe` | `414155E636CD6279E38560DCAC0D96C9893E5AEFA33DF9DA78D84B346C804F15` |
-| `mumble_client-1.5.945-x64.msi` | `51B772A0382E235226C5153C1A5C96A101699E9923F7D202CD1E39DD2B1BE1AE` |
+| `M-VoIP-Connect-1.5.946-x64.exe` | `8980D6C84614E7F8A31147F5062EEE31FF8C41FD00275792719B4FACA48BDB6D` |
+| `M-VoIP-Connect-1.5.946-x64.msi` | `EA99ABF07CE4F683134F37565AA3F68AEB10DF5C6029AC2F296EEB51B212828E` |
 
 Проверить сумму в Windows можно командой:
 
 ```powershell
-Get-FileHash .\mumble_client-1.5.945-x64.exe -Algorithm SHA256
+Get-FileHash .\M-VoIP-Connect-1.5.946-x64.exe -Algorithm SHA256
 ```
 
 Установщик не подписан цифровой подписью, поэтому Windows SmartScreen может показать предупреждение.
