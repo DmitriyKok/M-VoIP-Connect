@@ -1,13 +1,13 @@
 # M-VoIP Connect — клиент для Windows
 
-Клиент [Mumble](https://www.mumble.info) для подключения к голосовым серверам [mumble-voip.com](https://mumble-voip.com).
+Голосовой клиент M-VoIP Connect (совместимый с серверами Mumble) для подключения к голосовым серверам [mumble-voip.com](https://mumble-voip.com).
 
 Текущая версия: **1.5.945** (Windows x64).
 
 ## Скачать
 
-- **Установщик (EXE)** — [mumble_client-1.5.945-x64.exe](https://github.com/DmitriyKok/mumble-voip-client/releases/download/v1.5.945/mumble_client-1.5.945-x64.exe)
-- **MSI-пакет** — [mumble_client-1.5.945-x64.msi](https://github.com/DmitriyKok/mumble-voip-client/releases/download/v1.5.945/mumble_client-1.5.945-x64.msi)
+- **Установщик (EXE)** — [mumble_client-1.5.945-x64.exe](https://github.com/DmitriyKok/M-VoIP-Connect/releases/download/v1.5.945/mumble_client-1.5.945-x64.exe)
+- **MSI-пакет** — [mumble_client-1.5.945-x64.msi](https://github.com/DmitriyKok/M-VoIP-Connect/releases/download/v1.5.945/mumble_client-1.5.945-x64.msi)
 
 Установщик включает MSI-пакет и Microsoft Visual C++ Runtime — отдельно скачивать их не нужно.
 
@@ -15,7 +15,7 @@
 
 1. Скачайте mumble_client-1.5.945-x64.exe.
 2. Запустите его и следуйте инструкциям мастера установки.
-3. После установки запустите **Mumble** из меню «Пуск» и подключитесь к серверу.
+3. После установки запустите **M-VoIP Connect** из меню «Пуск» и подключитесь к серверу.
 
 Для установки требуются права администратора.
 
@@ -33,3 +33,8 @@ Get-FileHash .\mumble_client-1.5.945-x64.exe -Algorithm SHA256
 ```
 
 Установщик не подписан цифровой подписью, поэтому Windows SmartScreen может показать предупреждение.
+
+
+## Исходный код и лицензия
+
+Исходный код M-VoIP Connect основан на проекте [Mumble](https://github.com/mumble-voip/mumble). Copyright (C) 2005-2022 The Mumble Developers. Лицензия BSD-3-Clause: см. [LICENSE](LICENSE).
