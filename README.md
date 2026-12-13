@@ -1,4 +1,4 @@
-# Mumble VoIP — клиент для Windows
+# M-VoIP Connect — клиент для Windows
 
 Клиент [Mumble](https://www.mumble.info) для подключения к голосовым серверам [mumble-voip.com](https://mumble-voip.com).
 
